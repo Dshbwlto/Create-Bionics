@@ -128,9 +128,8 @@
 			"scale": [0.33, 0.33, 0.33]
 		},
 		"fixed": {
-			"rotation": [-51, 0, 0],
-			"translation": [0, -20, -28],
-			"scale": [2, 2, 2]
+			"rotation": [5.5, 0, 0],
+			"translation": [0, 7.5, -20.25]
 		}
 	},
 	"groups": [

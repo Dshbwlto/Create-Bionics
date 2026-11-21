@@ -1,6 +1,7 @@
 
 package net.dshbwlto.createbionics.item;
 
+import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
@@ -9,7 +10,7 @@ import net.createmod.catnip.lang.FontHelper;
 import net.dshbwlto.createbionics.CreateBionics;
 import net.dshbwlto.createbionics.entity.BionicsEntities;
 import net.dshbwlto.createbionics.item.api.DevRenderedItem;
-import net.dshbwlto.createbionics.item.api.RobotSpawnerItem;
+import net.dshbwlto.createbionics.item.client.HeadsetModel;
 import net.dshbwlto.createbionics.item.custom.*;
 import net.dshbwlto.createbionics.registry.custom.BionicsRegistrate;
 import net.dshbwlto.createbionics.sound.BionicsSounds;
@@ -26,6 +27,12 @@ public class BionicsItems {
 
     public static final ItemEntry<RobotBuilderItem> ROBOT_BUILDER = REGISTRATE.item("robot_builder", RobotBuilderItem::new)
             .properties(properties -> properties.stacksTo(1)).register();
+
+    public static final ItemEntry<HeadsetItem> HEADSET = REGISTRATE.item("headset", HeadsetItem::new)
+            .properties(p -> p.stacksTo(1))
+            .onRegister(CreateRegistrate.itemModel(() -> HeadsetModel::new))
+            .lang("Robot Headset")
+            .register();
 
     public static final ItemEntry<AnoleItem> ANOLE = REGISTRATE.item("anole_item",
             properties -> new AnoleItem(BionicsEntities.ANOLE.get(), properties.stacksTo(1))).register();
@@ -47,6 +54,7 @@ public class BionicsItems {
 
     public static final ItemEntry<RepleteBodyItem> REPLETE_BODY = REGISTRATE.item("replete_body_item",
             properties -> new RepleteBodyItem(BionicsEntities.REPLETE.get(), properties.stacksTo(1))).register();
+
     public static final ItemEntry<Item> REPLETE_LEG = REGISTRATE.item("replete_leg_item",
             Item::new).properties(properties -> properties.stacksTo(16)).register();
 

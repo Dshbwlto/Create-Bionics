@@ -564,7 +564,14 @@ public class OrganModel <T extends OrganEntity> extends HierarchicalModel<T> {
 
         PartDefinition piston_2_l4 = piston_l4.addOrReplaceChild("piston_2_l4", CubeListBuilder.create().texOffs(244, 49).addBox(-12.0F, -5.0F, -5.0F, 12.0F, 10.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offset(13.0F, 0.0F, -1.0F));
 
-        PartDefinition stand = body.addOrReplaceChild("stand", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition stand = body.addOrReplaceChild("stand", CubeListBuilder.create().texOffs(138, 229).addBox(-8.0F, 21.0F, -28.0F, 16.0F, 0.0F, 16.0F, new CubeDeformation(0.0F))
+                .texOffs(264, 268).addBox(-8.0F, 21.05F, -28.0F, 16.0F, 0.0F, 16.0F, new CubeDeformation(-0.01F))
+                .texOffs(280, 284).addBox(-8.0F, 21.0F, -28.0F, 16.0F, 12.0F, 16.0F, new CubeDeformation(-0.01F))
+                .texOffs(138, 245).addBox(-8.0F, 21.0F, -28.0F, 16.0F, 12.0F, 16.0F, new CubeDeformation(0.0F))
+                .texOffs(138, 245).addBox(-8.0F, 21.0F, 12.0F, 16.0F, 12.0F, 16.0F, new CubeDeformation(0.0F))
+                .texOffs(280, 284).addBox(-8.0F, 21.0F, 12.0F, 16.0F, 12.0F, 16.0F, new CubeDeformation(-0.01F))
+                .texOffs(264, 268).addBox(-8.0F, 21.05F, 12.0F, 16.0F, 0.0F, 16.0F, new CubeDeformation(-0.01F))
+                .texOffs(138, 229).addBox(-8.0F, 21.0F, 12.0F, 16.0F, 0.0F, 16.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
         PartDefinition leg_l_p = root_util.addOrReplaceChild("leg_l_p", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
@@ -779,7 +786,6 @@ public class OrganModel <T extends OrganEntity> extends HierarchicalModel<T> {
         return LayerDefinition.create(meshdefinition, 1024, 1024);
     }
 
-
     @Override
     public void setupAnim(OrganEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
@@ -828,10 +834,12 @@ public class OrganModel <T extends OrganEntity> extends HierarchicalModel<T> {
         neck.visible = entity.getAssembly() > 9;
         head_main.visible = entity.getAssembly() > 10;
 
-        stand.visible = entity.isAddedToLevel() && entity.getAssembly() < 11;
+        stand.visible = entity.isAddedToLevel() && entity.getAssembly() < 11 && entity.isSitting();
 
         leg_l_p.y = !entity.leg_l1.isColliding() ? 16 : entity.leg_l1.isColliding() && !entity.leg_l2.isColliding() ? 0 : -16;
         leg_r_p.y = !entity.leg_r1.isColliding() ? 16 : entity.leg_r1.isColliding() && !entity.leg_r2.isColliding() ? 0 : -16;
+
+        entity.headRot = PartPose.offsetAndRotation(head_main.x, head_main.y, head_main.z, head_main.xRot, head_main.yRot, head_main.zRot);
     }
 
     @Override

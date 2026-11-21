@@ -149,6 +149,7 @@ public class AbstractRobot extends TamableAnimal implements IHaveGoggleInformati
         if (!this.isSitting()) {
             this.setPose(Pose.SITTING);
             this.gameEvent(GameEvent.ENTITY_ACTION);
+            this.setCommand(2);
             this.resetLastPoseChangeTick(-this.level().getGameTime());
         }
         setOrderedToSit(true);

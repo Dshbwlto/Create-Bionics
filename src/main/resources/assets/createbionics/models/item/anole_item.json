@@ -74,8 +74,7 @@
 			"translation": [-1.75, 0, 0]
 		},
 		"fixed": {
-			"rotation": [-90, 30, 0],
-			"translation": [6, -0.5, -1.5],
+			"translation": [6.25, -2, 0],
 			"scale": [2, 2, 2]
 		}
 	}

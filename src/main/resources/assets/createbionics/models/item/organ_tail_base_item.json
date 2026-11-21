@@ -336,8 +336,7 @@
 			"scale": [0.4, 0.4, 0.4]
 		},
 		"fixed": {
-			"rotation": [-90, 0, 0],
-			"translation": [0, 0, -2]
+			"translation": [0, 4, 0]
 		}
 	}
 }

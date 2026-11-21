@@ -19,6 +19,5 @@ public class BionicsClientConfig {
 
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event) {
-        arachnophobia = arachnophobia_mode.get();
-    }
+        arachnophobia = arachnophobia_mode.get();}
 }

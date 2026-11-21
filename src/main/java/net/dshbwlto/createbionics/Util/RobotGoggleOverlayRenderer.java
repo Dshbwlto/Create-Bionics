@@ -250,7 +250,6 @@ public class RobotGoggleOverlayRenderer {
 
         RemovedGuiUtils.drawHoveringText(guiGraphics, tooltip, posX, posY, width, height, -1, colorBackground.getRGB(),
                 colorBorderTop.getRGB(), colorBorderBot.getRGB(), mc.font);
-
         ((MouseHandlerAccessor) mouseHandler).create$setXPos(cursorX);
         ((MouseHandlerAccessor) mouseHandler).create$setYPos(cursorY);
         poseStack.popPose();

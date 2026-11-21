@@ -2,6 +2,7 @@
 package net.dshbwlto.createbionics.item.custom;
 
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
+import net.dshbwlto.createbionics.BionicsClientConfig;
 import net.dshbwlto.createbionics.item.client.OxhaulerHeadItemRenderer;
 import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
@@ -19,6 +20,6 @@ public class OxhaulerHeadItem extends Item {
     @Override
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(SimpleCustomRenderer.create(this, new OxhaulerHeadItemRenderer()));
+            consumer.accept(SimpleCustomRenderer.create(this, new OxhaulerHeadItemRenderer()));
     }
 }

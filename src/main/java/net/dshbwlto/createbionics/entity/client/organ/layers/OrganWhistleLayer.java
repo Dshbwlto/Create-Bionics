@@ -2,13 +2,8 @@ package net.dshbwlto.createbionics.entity.client.organ.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.Create;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SpriteShiftEntry;
-import net.createmod.catnip.render.SpriteShifter;
-import net.createmod.catnip.render.SuperByteBuffer;
 import net.dshbwlto.createbionics.CreateBionics;
 import net.dshbwlto.createbionics.Util.BionicsPartialModels;
 import net.dshbwlto.createbionics.entity.client.BionicsModelLayers;
@@ -312,7 +307,6 @@ public class OrganWhistleLayer<T>extends RenderLayer<OrganEntity, OrganModel<Org
         this.getParentModel().copyPropertiesTo(this.model);
         this.model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
         this.model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucentCull(
                 ResourceLocation.fromNamespaceAndPath(CreateBionics.MOD_ID, "textures/item/entity/organ/exhaust/steam" + integer + ".png")));
         this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
@@ -386,5 +380,7 @@ public class OrganWhistleLayer<T>extends RenderLayer<OrganEntity, OrganModel<Org
                 8, 1, 2, 10/16f, 0.8f, -4f - 1/16f, -9/16f + 3/16f, 0.1872665f, 68);
         renderWhistlesTail2(entity, netHeadYaw, partialTicks, poseStack, buffer, packedLight, entity.z0,
                 8, 1, 2, 10/16f, -0.8f, -4f - 1/16f, -9/16f + 3/16f, 0.1872665f, 76);
+
+        BionicsPartialModels.renderWhistleGroup(false, entity.getTypeVariant(), 3, 6, false, 4, 1, 5, 5, false, poseStack, buffer, packedLight);
     }
 }

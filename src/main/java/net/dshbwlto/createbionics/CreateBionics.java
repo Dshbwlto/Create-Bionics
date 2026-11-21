@@ -6,8 +6,6 @@ import com.simibubi.create.foundation.item.TooltipModifier;
 import net.createmod.catnip.lang.FontHelper;
 import net.dshbwlto.createbionics.Util.BionicsEntityDataSerializers;
 import net.dshbwlto.createbionics.Util.BionicsPartialModels;
-import net.dshbwlto.createbionics.block.BionicsBlockEntityTypes;
-import net.dshbwlto.createbionics.block.BionicsBlocks;
 import net.dshbwlto.createbionics.Util.BionicsDataComponentTypes;
 import net.dshbwlto.createbionics.entity.BionicsEntities;
 import net.dshbwlto.createbionics.entity.client.anole.AnoleRenderer;
@@ -90,6 +88,7 @@ public class CreateBionics {
             BionicsItems.ORGAN_CHEST,
             BionicsItems.ORGAN_NECK,
             BionicsItems.ORGAN_HEAD,
+            BionicsItems.HEADSET,
     };
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
@@ -123,10 +122,6 @@ public class CreateBionics {
         modEventBus.addListener(this::commonSetup);
 
         BionicsItems.register();
-
-        BionicsBlocks.register();
-
-        BionicsBlockEntityTypes.register();
 
         BionicsSounds.register(modEventBus);
 

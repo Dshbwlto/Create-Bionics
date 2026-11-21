@@ -2,6 +2,7 @@
 package net.dshbwlto.createbionics.item.custom;
 
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
+import net.dshbwlto.createbionics.BionicsClientConfig;
 import net.dshbwlto.createbionics.Util.BionicsDataComponentTypes;
 import net.dshbwlto.createbionics.Util.TimeUtil;
 import net.dshbwlto.createbionics.entity.api.AbstractRobot;
@@ -100,6 +101,6 @@ public class AnoleItem extends RobotSpawnerItem {
     @Override
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(SimpleCustomRenderer.create(this, new AnoleItemRenderer()));
+            consumer.accept(SimpleCustomRenderer.create(this, new AnoleItemRenderer()));
     }
 }

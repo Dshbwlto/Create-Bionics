@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "createbionics:waltz_2_music_disc",
+    "createbionics:anole_item",
+    "createbionics:seeker_item",
+    "createbionics:matchbox_item",
+    "createbionics:replete_item",
+    "createbionics:oxhauler_middle_item",
+    "createbionics:oxhauler_front_item",
+    "createbionics:oxhauler_rear_item",
+    "createbionics:oxhauler_head_item",
+    "createbionics:oxhauler_engine_item"
+  ]
+}

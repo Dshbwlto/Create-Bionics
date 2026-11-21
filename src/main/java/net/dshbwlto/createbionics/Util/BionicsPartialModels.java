@@ -1,7 +1,21 @@
 package net.dshbwlto.createbionics.Util;
 
+import com.ibm.icu.impl.Pair;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import net.createmod.catnip.render.CachedBuffers;
 import net.dshbwlto.createbionics.CreateBionics;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class BionicsPartialModels {
     public static final PartialModel
@@ -236,7 +250,18 @@ public class BionicsPartialModels {
             DEPTH_BELL_EXTENSION_2 = block("depth_bell/extension_2"),
             DEPTH_BELL_EXTENSION_3 = block("depth_bell/extension_3"),
             DEPTH_BELL_EXTENSION_4 = block("depth_bell/extension_4"),
-            DEPTH_BELL_EXTENSION_5 = block("depth_bell/extension_5");
+            DEPTH_BELL_EXTENSION_5 = block("depth_bell/extension_5"),
+
+    HEADSET = part("headset"),
+            HEADSET_GLASS = part("headset_glass"),
+
+    REPLETE_BODY = PartialModel.of(CreateBionics.asResource("item/replete_body_item")),
+            REPLETE_REAR = PartialModel.of(CreateBionics.asResource("item/replete_body_item_rear")),
+            REPLETE_CARAPACE_FRONT_L = PartialModel.of(CreateBionics.asResource("item/replete_body_item_carapace_front_l")),
+            REPLETE_CARAPACE_FRONT_R = PartialModel.of(CreateBionics.asResource("item/replete_body_item_carapace_front_r")),
+            REPLETE_CARAPACE_REAR_L = PartialModel.of(CreateBionics.asResource("item/replete_body_item_carapace_rear_l")),
+            REPLETE_CARAPACE_REAR_R = PartialModel.of(CreateBionics.asResource("item/replete_body_item_carapace_rear_r")),
+            REPLETE_JOINTS = PartialModel.of(CreateBionics.asResource("item/replete_body_joints"));
 
     private static PartialModel part(String path) {
         return PartialModel.of(CreateBionics.asResource("item/" + path));
@@ -289,6 +314,45 @@ public class BionicsPartialModels {
         }
         int y = glow ? 4 : variant;
         return part("whistle_end_" + x + y);
+    }
+
+    public static void renderWhistle(boolean middle, int variant, int size, int length, boolean glow, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        CachedBuffers.partial(whistleBase(middle, size, variant, glow), Blocks.COBBLESTONE.defaultBlockState())
+                .rotate(Direction.Axis.X, Mth.PI)
+                .translate(-1, -1, 0)
+                .light(packedLight)
+                .renderInto(poseStack, buffer.getBuffer(RenderType.cutout()));
+
+        CachedBuffers.partial(whistleFace(middle, size, variant, glow), Blocks.COBBLESTONE.defaultBlockState())
+                .rotate(Direction.Axis.X, Mth.PI)
+                .translate(-1, -1, 0)
+                .light(packedLight)
+                .renderInto(poseStack, buffer.getBuffer(RenderType.cutout()));
+
+        CachedBuffers.partial(whistleEnd(size, variant, glow), Blocks.COBBLESTONE.defaultBlockState())
+                .rotate(Direction.Axis.X, Mth.PI)
+                .translate(-1, length / 2f, 0)
+                .light(packedLight)
+                .renderInto(poseStack, buffer.getBuffer(RenderType.cutout()));
+
+        for (int i = 0; i < length; i++) {
+            CachedBuffers.partial(whistleExtension(size, variant, glow), Blocks.COBBLESTONE.defaultBlockState())
+                    .rotate(Direction.Axis.X, Mth.PI)
+                    .translate(-1, i / 2f, 0)
+                    .light(packedLight)
+                    .renderInto(poseStack, buffer.getBuffer(RenderType.cutout()));
+        }
+    }
+
+    public static void renderWhistleGroup(boolean middle, int variant, int size, int length, boolean glow, int amount, float separation, float rotation1, float rotation2, boolean slopeForward,
+                                          PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        int t = slopeForward ? 1 : -1;
+        poseStack.mulPose(Axis.ZN.rotationDegrees(rotation1));
+        for (int i = 0; i < amount; i++) {
+            poseStack.translate(0, 0, separation);
+            poseStack.mulPose(Axis.ZN.rotationDegrees(rotation2));
+            renderWhistle(middle, variant, size, length + (t * i), glow, poseStack, buffer, packedLight);
+        }
     }
 
     public static void init() {

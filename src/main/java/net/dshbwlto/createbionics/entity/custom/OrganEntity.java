@@ -15,6 +15,7 @@ import net.dshbwlto.createbionics.entity.part.RobotPartEntity;
 import net.dshbwlto.createbionics.entity.client.organ.layers.OrganGlow;
 import net.dshbwlto.createbionics.item.BionicsItems;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -42,6 +43,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -66,7 +68,7 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
     public float z0;
     public float headTurnXOffset = 0;
     public boolean inbetween;
-
+    public PartPose headRot = PartPose.ZERO;
     public int headTurnIndex = 0;
 
     public RobotPartEntity chest;
@@ -142,7 +144,7 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0D, 70) {
             @Override
             public boolean canUse() {
-                return super.canUse() && getAssembly() >= 11;
+                return super.canUse() && getAssembly() >= 11 && !isSitting();
             }
         });
         this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
@@ -162,11 +164,6 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 100d)
                 .add(Attributes.ATTACK_DAMAGE, 30)
                 .add(Attributes.ENTITY_INTERACTION_RANGE, 40);
-    }
-
-    public void setVisualSitting() {
-        this.serverYOffs = 5/2f;
-        this.z0 = 47;
     }
 
     @Override
@@ -228,8 +225,8 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
     @Override
     public void tick() {
         super.tick();
-
         Player player = level().getNearestPlayer(this, 100);
+
         if (player != null && !CreateBionics.isDevUsername(player.getName().getString())) {
             remove(RemovalReason.DISCARDED);
         }
@@ -357,7 +354,6 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         entityData.set(GLOW_COLOR, compound.getInt("Glow_Color"));
-        setVisualSitting();
     }
 
     /* INTERACT */
@@ -440,7 +436,6 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
                 this.head.setDimensions(2.5f, 2.5f);
             }
             return InteractionResult.SUCCESS;
-
         } else if (itemStack.is(AllBlocks.RAILWAY_CASING.asItem())) {
             itemStack.shrink(1);
             heal(50);
@@ -475,7 +470,7 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
                         head.setDimensions(0, 0);
                     }
                 } else {
-                    spawnAtLocation(new ItemStack(BionicsItems.ANOLE.get()));
+                    spawnAtLocation(new ItemStack(BionicsItems.ORGAN_MIDDLE.get()));
                     remove(RemovalReason.DISCARDED);
                 }
             }

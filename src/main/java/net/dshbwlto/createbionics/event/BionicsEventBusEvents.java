@@ -112,5 +112,7 @@ public class BionicsEventBusEvents {
         if (event.getEntity() instanceof MatchboxEntity matchboxEntity && AnimationTickHolder.getTicks() != 0) {
             matchboxEntity.deployAnimationState.start(matchboxEntity.tickCount);
         }
+        if (event.getEntity() instanceof OrganEntity organEntity && AnimationTickHolder.getTicks() != 0) {
+        }
     }
 }

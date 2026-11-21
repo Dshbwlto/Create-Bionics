@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRendere
 import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.dshbwlto.createbionics.CreateBionics;
+import net.dshbwlto.createbionics.Util.BionicsPartialModels;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -15,38 +16,30 @@ import net.minecraft.world.item.ItemStack;
 
 public class RepleteBodyItemRenderer extends CustomRenderedItemModelRenderer {
 
-    private static final PartialModel BODY = PartialModel.of(CreateBionics.asResource("item/replete_body_item"));
-    private static final PartialModel REAR = PartialModel.of(CreateBionics.asResource("item/replete_body_item_rear"));
-    private static final PartialModel CARAPACE_FRONT_L = PartialModel.of(CreateBionics.asResource("item/replete_body_item_carapace_front_l"));
-    private static final PartialModel CARAPACE_FRONT_R = PartialModel.of(CreateBionics.asResource("item/replete_body_item_carapace_front_r"));
-    private static final PartialModel CARAPACE_REAR_L = PartialModel.of(CreateBionics.asResource("item/replete_body_item_carapace_rear_l"));
-    private static final PartialModel CARAPACE_REAR_R = PartialModel.of(CreateBionics.asResource("item/replete_body_item_carapace_rear_r"));
-    private static final PartialModel JOINTS = PartialModel.of(CreateBionics.asResource("item/replete_body_joints"));
-
     @Override
     protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
-        renderer.render(BODY.get(), light);
+        renderer.render(BionicsPartialModels.REPLETE_BODY.get(), light);
 
         ms.translate(0, 0, 2);
-        renderer.render(REAR.get(), light);
+        renderer.render(BionicsPartialModels.REPLETE_REAR.get(), light);
         ms.translate(0, 0, -2);
 
         ms.mulPose(Axis.ZN.rotation(Mth.PI / -18));
-        renderer.render(CARAPACE_FRONT_L.get(), light);
+        renderer.render(BionicsPartialModels.REPLETE_CARAPACE_FRONT_L.get(), light);
         ms.translate(0, 0, 1);
-        renderer.render(CARAPACE_REAR_L.get(), light);
+        renderer.render(BionicsPartialModels.REPLETE_CARAPACE_REAR_L.get(), light);
         ms.translate(0, 0, -1);
         ms.mulPose(Axis.ZN.rotation(Mth.PI / 18));
 
         ms.mulPose(Axis.ZN.rotation(Mth.PI / 18));
-        renderer.render(CARAPACE_FRONT_R.get(), light);
+        renderer.render(BionicsPartialModels.REPLETE_CARAPACE_FRONT_R.get(), light);
         ms.translate(0, 0, 1);
-        renderer.render(CARAPACE_REAR_R.get(), light);
+        renderer.render(BionicsPartialModels.REPLETE_CARAPACE_REAR_R.get(), light);
         ms.translate(0, 0, -1);
         ms.mulPose(Axis.ZN.rotation(Mth.PI / -18));
 
         ms.translate(0,0,1);
         ms.mulPose(Axis.XN.rotation(Mth.PI / -14.4f));
-        renderer.render(JOINTS.get(), light);
+        renderer.render(BionicsPartialModels.REPLETE_JOINTS.get(), light);
     }
 }

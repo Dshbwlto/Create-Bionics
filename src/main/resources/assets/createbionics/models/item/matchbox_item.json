@@ -517,8 +517,7 @@
 			"scale": [0.73, 0.73, 0.73]
 		},
 		"fixed": {
-			"rotation": [90, 0, -180],
-			"translation": [0, 2, -16],
+			"translation": [0, 12, 0],
 			"scale": [2, 2, 2]
 		}
 	}

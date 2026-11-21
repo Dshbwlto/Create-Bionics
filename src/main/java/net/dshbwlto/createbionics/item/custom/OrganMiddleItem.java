@@ -45,9 +45,6 @@ public class OrganMiddleItem extends RobotSpawnerItem {
         OrganEntity organEntity = new OrganEntity(type, level);
         organEntity.setPos(blockPos.getCenter().add(0, -0.5f, 0));
         organEntity.setVariant(RobotVariant.BRASS);
-        organEntity.setCommand(2);
-        organEntity.setVisualSitting();
-
         level.addFreshEntity(organEntity);
     }
 }

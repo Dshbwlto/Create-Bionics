@@ -17,11 +17,12 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.List;
 
 public class RobotPartEntity extends PartEntity<MultiPartRobot> implements IHaveGoggleInformation {
@@ -148,10 +149,10 @@ public class RobotPartEntity extends PartEntity<MultiPartRobot> implements IHave
      * The ItemStack that the player is given when middle-clicking this entity in creative
      * @return The stack the player gets from middle-clicking, typically a spawn egg of the parent.
      */
-    @Nullable
+
     @Override
-    public ItemStack getPickResult() {
-        return new ItemStack(this.pickResult);
+    public @Nullable ItemStack getPickResult() {
+        return new ItemStack(pickResult);
     }
 
     /**

@@ -195,6 +195,11 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
         return false;
     }
 
+    @Override
+    public @Nullable ItemStack getPickResult() {
+        return BionicsItems.REPLETE_BODY.asStack();
+    }
+
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
