@@ -2,9 +2,8 @@
 package net.dshbwlto.createbionics.item.custom;
 
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
-import net.dshbwlto.createbionics.BionicsClientConfig;
 import net.dshbwlto.createbionics.Util.BionicsDataComponentTypes;
-import net.dshbwlto.createbionics.Util.TimeUtil;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
 import net.dshbwlto.createbionics.entity.api.AbstractRobot;
 import net.dshbwlto.createbionics.entity.custom.AnoleEntity;
 import net.dshbwlto.createbionics.item.api.RobotSpawnerItem;
@@ -77,7 +76,7 @@ public class AnoleItem extends RobotSpawnerItem {
         tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.variant").append(Component.translatable("entity.createbionics.tooltip.variant_" + variant).setStyle(Style.EMPTY.withColor(variantColor(variant)))));
         tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.marking").append(Component.translatable("entity.createbionics.tooltip.marking_" + marking).setStyle(Style.EMPTY.withColor(markingColor))));
         if (fuel != 0) {
-            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.fuel").append(fuel == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite").getString() : TimeUtil.ticksToMinutes(fuel)).setStyle(Style.EMPTY.withColor(fuelColor)));
+            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.fuel").append(fuel == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite").getString() : BionicsMathUtil.ticksToMinutes(fuel)).setStyle(Style.EMPTY.withColor(fuelColor)));
         } else {
             tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.fuel").append("0:00").setStyle(Style.EMPTY.withColor(fuelColor)));
         }

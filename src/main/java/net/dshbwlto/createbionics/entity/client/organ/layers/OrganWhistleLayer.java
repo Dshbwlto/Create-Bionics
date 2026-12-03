@@ -325,6 +325,7 @@ public class OrganWhistleLayer<T>extends RenderLayer<OrganEntity, OrganModel<Org
             }
         }
 
+        /*
         //back middle
         renderWhistles(entity, netHeadYaw, partialTicks, poseStack, buffer, packedLight, entity.z0,
                 4, 3, 4, 7/8f, 0, -1.3f, 0.515f + 3/8f, 0, 0);
@@ -381,6 +382,8 @@ public class OrganWhistleLayer<T>extends RenderLayer<OrganEntity, OrganModel<Org
         renderWhistlesTail2(entity, netHeadYaw, partialTicks, poseStack, buffer, packedLight, entity.z0,
                 8, 1, 2, 10/16f, -0.8f, -4f - 1/16f, -9/16f + 3/16f, 0.1872665f, 76);
 
-        BionicsPartialModels.renderWhistleGroup(false, entity.getTypeVariant(), 3, 6, false, 4, 1, 5, 5, false, poseStack, buffer, packedLight);
+        */
+
+        //BionicsPartialModels.renderWhistleGroup(false, entity.getTypeVariant(), 3, 6, false, 4, 1, 5, 5, false, poseStack, buffer, packedLight);
     }
 }

@@ -3,7 +3,7 @@ package net.dshbwlto.createbionics.entity.custom;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllSoundEvents;
 import net.dshbwlto.createbionics.Util.BionicsDataComponentTypes;
-import net.dshbwlto.createbionics.Util.TimeUtil;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
 import net.dshbwlto.createbionics.entity.api.AbstractRobot;
 import net.dshbwlto.createbionics.entity.client.RobotVariant;
 import net.dshbwlto.createbionics.entity.client.anole.AnoleMarkings;
@@ -505,7 +505,7 @@ public class AnoleEntity extends AbstractRobot {
         tooltip.add(Component.literal("     ")
                 .append(Component.translatable("entity.createbionics.tooltip.fuel")
                         .append(getFuel() == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite").getString()
-                                : TimeUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
+                                : BionicsMathUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
         return true;
     }
 }

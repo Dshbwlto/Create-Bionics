@@ -33,6 +33,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -96,7 +97,7 @@ public class RobotGoggleOverlayRenderer {
 
         boolean wearingGoggles = GogglesItem.isWearingGoggles(mc.player);
 
-        boolean isShifting = mc.player.isShiftKeyDown();
+        boolean isShifting = Screen.hasShiftDown();
 
         boolean hasGoggleInformation = entity instanceof IHaveGoggleInformation;
         boolean hasHoveringInformation = entity instanceof IHaveHoveringInformation;

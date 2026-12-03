@@ -16,7 +16,6 @@ public class OxhaulerHeadItem extends Item {
     public OxhaulerHeadItem(Properties properties) {
         super(properties);
     }
-
     @Override
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {

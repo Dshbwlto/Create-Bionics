@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.dshbwlto.createbionics.BionicsClientConfig;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
 import net.dshbwlto.createbionics.entity.custom.RepleteEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -28,37 +29,52 @@ public class RepleteModel<T extends RepleteEntity> extends HierarchicalModel<T> 
     private final ModelPart tank_cap;
     private final ModelPart tank_top;
 
-    private final ModelPart leg_l;
     private final ModelPart leg_l1;
-    private final ModelPart leg_l2;
-    private final ModelPart leg_l3;
-    private final ModelPart leg_r;
     private final ModelPart leg_r1;
+    private final ModelPart leg_l2;
     private final ModelPart leg_r2;
+    private final ModelPart leg_l3;
     private final ModelPart leg_r3;
 
-    private final ModelPart leg2_l;
-    private final ModelPart leg2_l1;
-    private final ModelPart leg2_l2;
-    private final ModelPart leg2_l3;
-    private final ModelPart leg2_r;
-    private final ModelPart leg2_r1;
-    private final ModelPart leg2_r2;
-    private final ModelPart leg2_r3;
+    private final ModelPart leg_l1_a;
+    private final ModelPart leg_r1_a;
+    private final ModelPart leg_l2_a;
+    private final ModelPart leg_r2_a;
+    private final ModelPart leg_l3_a;
+    private final ModelPart leg_r3_a;
 
-    private final ModelPart leg3_l;
-    private final ModelPart leg3_l1;
-    private final ModelPart leg3_l2;
-    private final ModelPart leg3_l3;
-    private final ModelPart leg3_r;
-    private final ModelPart leg3_r1;
-    private final ModelPart leg3_r2;
-    private final ModelPart leg3_r3;
+    private final ModelPart leg_l1_c;
+    private final ModelPart leg_r1_c;
+    private final ModelPart leg_l2_c;
+    private final ModelPart leg_r2_c;
+    private final ModelPart leg_l3_c;
+    private final ModelPart leg_r3_c;
 
     private final ModelPart pump;
     private final ModelPart gear;
     private final ModelPart dial_fuel;
     private final ModelPart dial_fluid;
+
+    public float x_l1 = 0;
+    public float x_r1 = 0;
+    public float x_l2 = 0;
+    public float x_r2 = 0;
+    public float x_l3 = 0;
+    public float x_r3 = 0;
+
+    public float y_l1 = 0;
+    public float y_r1 = 0;
+    public float y_l2 = 0;
+    public float y_r2 = 0;
+    public float y_l3 = 0;
+    public float y_r3 = 0;
+
+    public float z_l1 = 0;
+    public float z_r1 = 0;
+    public float z_l2 = 0;
+    public float z_r2 = 0;
+    public float z_l3 = 0;
+    public float z_r3 = 0;
 
     public RepleteModel(ModelPart root) {
         this.root = root.getChild("root");
@@ -76,32 +92,26 @@ public class RepleteModel<T extends RepleteEntity> extends HierarchicalModel<T> 
         this.tank_cap = this.root.getChild("root_util").getChild("tank").getChild("tank_cap");
         this.tank_top = this.root.getChild("root_util").getChild("tank").getChild("tank_cap").getChild("tank_top");
 
-        this.leg_l = this.root.getChild("root_util").getChild("body").getChild("leg_l");
-        this.leg_l1 = this.root.getChild("root_util").getChild("body").getChild("leg_l").getChild("leg_l1");
-        this.leg_l2 = this.root.getChild("root_util").getChild("body").getChild("leg_l").getChild("leg_l2");
-        this.leg_l3 = this.root.getChild("root_util").getChild("body").getChild("leg_l").getChild("leg_l3");
-        this.leg_r = this.root.getChild("root_util").getChild("body").getChild("leg_r");
-        this.leg_r1 = this.root.getChild("root_util").getChild("body").getChild("leg_r").getChild("leg_r1");
-        this.leg_r2 = this.root.getChild("root_util").getChild("body").getChild("leg_r").getChild("leg_r2");
-        this.leg_r3 = this.root.getChild("root_util").getChild("body").getChild("leg_r").getChild("leg_r3");
+        this.leg_l1 = this.root.getChild("root_util").getChild("body").getChild("leg_l1");
+        this.leg_r1 = this.root.getChild("root_util").getChild("body").getChild("leg_r1");
+        this.leg_l2 = this.root.getChild("root_util").getChild("body").getChild("leg_l2");
+        this.leg_r2 = this.root.getChild("root_util").getChild("body").getChild("leg_r2");
+        this.leg_l3 = this.root.getChild("root_util").getChild("body").getChild("leg_l3");
+        this.leg_r3 = this.root.getChild("root_util").getChild("body").getChild("leg_r3");
 
-        this.leg2_l = this.root.getChild("root_util").getChild("body").getChild("leg2_l");
-        this.leg2_l1 = this.root.getChild("root_util").getChild("body").getChild("leg2_l").getChild("leg2_l1");
-        this.leg2_l2 = this.root.getChild("root_util").getChild("body").getChild("leg2_l").getChild("leg2_l2");
-        this.leg2_l3 = this.root.getChild("root_util").getChild("body").getChild("leg2_l").getChild("leg2_l3");
-        this.leg2_r = this.root.getChild("root_util").getChild("body").getChild("leg2_r");
-        this.leg2_r1 = this.root.getChild("root_util").getChild("body").getChild("leg2_r").getChild("leg2_r1");
-        this.leg2_r2 = this.root.getChild("root_util").getChild("body").getChild("leg2_r").getChild("leg2_r2");
-        this.leg2_r3 = this.root.getChild("root_util").getChild("body").getChild("leg2_r").getChild("leg2_r3");
+        this.leg_l1_a = this.root.getChild("root_util").getChild("body").getChild("leg_l1").getChild("leg_l1_a");
+        this.leg_r1_a = this.root.getChild("root_util").getChild("body").getChild("leg_r1").getChild("leg_r1_a");
+        this.leg_l2_a = this.root.getChild("root_util").getChild("body").getChild("leg_l2").getChild("leg_l2_a");
+        this.leg_r2_a = this.root.getChild("root_util").getChild("body").getChild("leg_r2").getChild("leg_r2_a");
+        this.leg_l3_a = this.root.getChild("root_util").getChild("body").getChild("leg_l3").getChild("leg_l3_a");
+        this.leg_r3_a = this.root.getChild("root_util").getChild("body").getChild("leg_r3").getChild("leg_r3_a");
 
-        this.leg3_l = this.root.getChild("root_util").getChild("body").getChild("leg3_l");
-        this.leg3_l1 = this.root.getChild("root_util").getChild("body").getChild("leg3_l").getChild("leg3_l1");
-        this.leg3_l2 = this.root.getChild("root_util").getChild("body").getChild("leg3_l").getChild("leg3_l2");
-        this.leg3_l3 = this.root.getChild("root_util").getChild("body").getChild("leg3_l").getChild("leg3_l3");
-        this.leg3_r = this.root.getChild("root_util").getChild("body").getChild("leg3_r");
-        this.leg3_r1 = this.root.getChild("root_util").getChild("body").getChild("leg3_r").getChild("leg3_r1");
-        this.leg3_r2 = this.root.getChild("root_util").getChild("body").getChild("leg3_r").getChild("leg3_r2");
-        this.leg3_r3 = this.root.getChild("root_util").getChild("body").getChild("leg3_r").getChild("leg3_r3");
+        this.leg_l1_c = this.root.getChild("root_util").getChild("body").getChild("leg_l1").getChild("leg_l1_a").getChild("leg_l1_b").getChild("leg_l1_c");
+        this.leg_r1_c = this.root.getChild("root_util").getChild("body").getChild("leg_r1").getChild("leg_r1_a").getChild("leg_r1_b").getChild("leg_r1_c");
+        this.leg_l2_c = this.root.getChild("root_util").getChild("body").getChild("leg_l2").getChild("leg_l2_a").getChild("leg_l2_b").getChild("leg_l2_c");
+        this.leg_r2_c = this.root.getChild("root_util").getChild("body").getChild("leg_r2").getChild("leg_r2_a").getChild("leg_r2_b").getChild("leg_r2_c");
+        this.leg_l3_c = this.root.getChild("root_util").getChild("body").getChild("leg_l3").getChild("leg_l3_a").getChild("leg_l3_b").getChild("leg_l3_c");
+        this.leg_r3_c = this.root.getChild("root_util").getChild("body").getChild("leg_r3").getChild("leg_r3_a").getChild("leg_r3_b").getChild("leg_r3_c");
 
         this.pump = this.root.getChild("root_util").getChild("body").getChild("pump_case").getChild("pump");
         this.gear = this.root.getChild("root_util").getChild("body").getChild("pump_case").getChild("pump").getChild("gear");
@@ -113,9 +123,9 @@ public class RepleteModel<T extends RepleteEntity> extends HierarchicalModel<T> 
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition root = partdefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 10.0F, -13.0F));
+        PartDefinition root = partdefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
 
-        PartDefinition root_util = root.addOrReplaceChild("root_util", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition root_util = root.addOrReplaceChild("root_util", CubeListBuilder.create(), PartPose.offset(0.0F, -14.0F, -13.0F));
 
         PartDefinition body = root_util.addOrReplaceChild("body", CubeListBuilder.create().texOffs(146, 92).addBox(-14.0F, -10.5F, 7.0F, 28.0F, 2.0F, 6.0F, new CubeDeformation(0.0F))
                 .texOffs(146, 92).addBox(-14.0F, -4.5F, 7.0F, 28.0F, 2.0F, 6.0F, new CubeDeformation(0.0F))
@@ -174,185 +184,85 @@ public class RepleteModel<T extends RepleteEntity> extends HierarchicalModel<T> 
 
         PartDefinition cube_r6 = stand.addOrReplaceChild("cube_r6", CubeListBuilder.create().texOffs(0, 69).addBox(-1.0F, 19.0F, -22.0F, 2.0F, 14.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.2182F, 0.0F, 0.0F));
 
-        PartDefinition leg_l = body.addOrReplaceChild("leg_l", CubeListBuilder.create(), PartPose.offset(12.0F, -6.5F, 10.0F));
+        PartDefinition leg_l1 = body.addOrReplaceChild("leg_l1", CubeListBuilder.create(), PartPose.offset(12.0F, 0.0F, -18.0F));
 
-        PartDefinition leg_l1 = leg_l.addOrReplaceChild("leg_l1", CubeListBuilder.create().texOffs(82, 28).addBox(-2.0F, -2.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
+        PartDefinition leg_l1_a = leg_l1.addOrReplaceChild("leg_l1_a", CubeListBuilder.create().texOffs(84, 28).addBox(-2.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 44).addBox(4.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
+
+        PartDefinition leg_l1_b = leg_l1_a.addOrReplaceChild("leg_l1_b", CubeListBuilder.create().texOffs(58, 154).addBox(-2.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5F, 0.0F, 1.5F, 0.0F, 0.0F, -0.7854F));
+
+        PartDefinition leg_l1_c = leg_l1_b.addOrReplaceChild("leg_l1_c", CubeListBuilder.create(), PartPose.offset(13.0F, 0.0F, -1.5F));
+
+        PartDefinition bone12 = leg_l1_c.addOrReplaceChild("bone12", CubeListBuilder.create().texOffs(36, 165).addBox(-2.0F, -2.0F, -2.5F, 27.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
+                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.8762F));
+
+        PartDefinition leg_r1 = body.addOrReplaceChild("leg_r1", CubeListBuilder.create(), PartPose.offset(-12.0F, 0.0F, -18.0F));
+
+        PartDefinition leg_r1_a = leg_r1.addOrReplaceChild("leg_r1_a", CubeListBuilder.create().texOffs(84, 28).addBox(-4.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 44).addBox(-9.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.3927F, 0.0F));
+
+        PartDefinition leg_r1_b = leg_r1_a.addOrReplaceChild("leg_r1_b", CubeListBuilder.create().texOffs(58, 154).mirror().addBox(-14.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-6.5F, 0.0F, 1.5F, 0.0F, 0.0F, 0.7854F));
+
+        PartDefinition leg_r1_c = leg_r1_b.addOrReplaceChild("leg_r1_c", CubeListBuilder.create(), PartPose.offset(-13.0F, 0.0F, -1.5F));
+
+        PartDefinition bone10 = leg_r1_c.addOrReplaceChild("bone10", CubeListBuilder.create().texOffs(36, 165).mirror().addBox(-25.0F, -2.0F, -2.5F, 27.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
+                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.8762F));
+
+        PartDefinition leg_l2 = body.addOrReplaceChild("leg_l2", CubeListBuilder.create(), PartPose.offset(12.0F, -3.5F, -3.0F));
+
+        PartDefinition leg_l2_a = leg_l2.addOrReplaceChild("leg_l2_a", CubeListBuilder.create().texOffs(84, 28).addBox(-2.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 44).addBox(4.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+
+        PartDefinition leg_l2_b = leg_l2_a.addOrReplaceChild("leg_l2_b", CubeListBuilder.create().texOffs(58, 145).addBox(-2.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5F, 0.0F, 1.5F, 0.0F, 0.0F, -1.0036F));
+
+        PartDefinition leg_l2_c = leg_l2_b.addOrReplaceChild("leg_l2_c", CubeListBuilder.create(), PartPose.offset(12.0F, 0.0F, -1.5F));
+
+        PartDefinition bone8 = leg_l2_c.addOrReplaceChild("bone8", CubeListBuilder.create().texOffs(32, 165).addBox(-2.0F, -2.0F, -2.5F, 31.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
+                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 2.2253F));
+
+        PartDefinition leg_r2 = body.addOrReplaceChild("leg_r2", CubeListBuilder.create(), PartPose.offset(-12.0F, -3.5F, -3.0F));
+
+        PartDefinition leg_r2_a = leg_r2.addOrReplaceChild("leg_r2_a", CubeListBuilder.create().texOffs(84, 28).addBox(-4.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 44).addBox(-9.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+
+        PartDefinition leg_r2_b = leg_r2_a.addOrReplaceChild("leg_r2_b", CubeListBuilder.create().texOffs(58, 145).mirror().addBox(-14.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-6.5F, 0.0F, 1.5F, 0.0F, 0.0F, 1.0036F));
+
+        PartDefinition leg_r2_c = leg_r2_b.addOrReplaceChild("leg_r2_c", CubeListBuilder.create(), PartPose.offset(-12.0F, 0.0F, -1.5F));
+
+        PartDefinition bone6 = leg_r2_c.addOrReplaceChild("bone6", CubeListBuilder.create().texOffs(32, 165).mirror().addBox(-29.0F, -2.0F, -2.5F, 31.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
+                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -2.2253F));
+
+        PartDefinition leg_l3 = body.addOrReplaceChild("leg_l3", CubeListBuilder.create(), PartPose.offset(12.0F, -6.5F, 10.0F));
+
+        PartDefinition leg_l3_a = leg_l3.addOrReplaceChild("leg_l3_a", CubeListBuilder.create().texOffs(82, 28).addBox(-2.0F, -2.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(32, 44).addBox(6.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
 
-        PartDefinition leg_l1a = leg_l1.addOrReplaceChild("leg_l1a", CubeListBuilder.create().texOffs(95, 86).addBox(-2.0F, -3.0F, -3.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F))
+        PartDefinition leg_l3_b = leg_l3_a.addOrReplaceChild("leg_l3_b", CubeListBuilder.create().texOffs(95, 86).addBox(-2.0F, -3.0F, -3.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(98, 4).addBox(4.0F, -2.0F, -2.0F, 27.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(52, 0).mirror().addBox(4.0F, 2.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
                 .texOffs(52, 0).addBox(4.0F, -3.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(124, 146).addBox(31.0F, -3.0F, -3.0F, 8.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.5F, 0.0F, 1.5F, 0.0F, 0.0F, -1.1781F));
 
-        PartDefinition leg_l1b = leg_l1a.addOrReplaceChild("leg_l1b", CubeListBuilder.create().texOffs(0, 165).addBox(-2.0F, -2.0F, -2.5F, 63.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(37.0F, 0.0F, -1.5F, 0.0F, 0.0F, 2.2689F));
+        PartDefinition leg_l3_c = leg_l3_b.addOrReplaceChild("leg_l3_c", CubeListBuilder.create(), PartPose.offset(37.0F, 0.0F, -1.5F));
 
-        PartDefinition leg_l2 = leg_l.addOrReplaceChild("leg_l2", CubeListBuilder.create().texOffs(82, 28).addBox(-2.0F, -2.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(6.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
+        PartDefinition bone2 = leg_l3_c.addOrReplaceChild("bone2", CubeListBuilder.create().texOffs(0, 165).addBox(-2.0F, -2.0F, -2.5F, 63.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
+                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 2.2689F));
 
-        PartDefinition leg_l2a = leg_l2.addOrReplaceChild("leg_l2a", CubeListBuilder.create().texOffs(95, 86).addBox(-2.0F, -3.0F, -3.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F))
-                .texOffs(98, 4).addBox(4.0F, -2.0F, -2.0F, 27.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(52, 0).mirror().addBox(4.0F, 2.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(52, 0).addBox(4.0F, -3.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
-                .texOffs(124, 146).addBox(31.0F, -3.0F, -3.0F, 8.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.5F, 0.0F, 1.5F, 0.0F, 0.0F, -0.6545F));
+        PartDefinition leg_r3 = body.addOrReplaceChild("leg_r3", CubeListBuilder.create(), PartPose.offset(-12.0F, -6.5F, 10.0F));
 
-        PartDefinition leg_l2b = leg_l2a.addOrReplaceChild("leg_l2b", CubeListBuilder.create().texOffs(0, 165).addBox(-2.0F, -2.0F, -2.5F, 63.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(37.0F, 0.0F, -1.5F, 0.0F, 0.0F, 1.9635F));
-
-        PartDefinition leg_l3 = leg_l.addOrReplaceChild("leg_l3", CubeListBuilder.create().texOffs(82, 28).addBox(-2.0F, -2.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(6.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
-
-        PartDefinition leg_l3a = leg_l3.addOrReplaceChild("leg_l3a", CubeListBuilder.create().texOffs(95, 86).addBox(-2.0F, -3.0F, -3.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F))
-                .texOffs(98, 4).addBox(4.0F, -2.0F, -2.0F, 27.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(52, 0).mirror().addBox(4.0F, 2.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(52, 0).addBox(4.0F, -3.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
-                .texOffs(124, 146).addBox(31.0F, -3.0F, -3.0F, 8.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.5F, 0.0F, 1.5F, 0.0F, 0.0F, -1.5708F));
-
-        PartDefinition leg_l3b = leg_l3a.addOrReplaceChild("leg_l3b", CubeListBuilder.create().texOffs(0, 165).addBox(-2.0F, -2.0F, -2.5F, 63.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(37.0F, 0.0F, -1.5F, 0.0F, 0.0F, 2.2689F));
-
-        PartDefinition leg_r = body.addOrReplaceChild("leg_r", CubeListBuilder.create(), PartPose.offset(-12.0F, -6.5F, 10.0F));
-
-        PartDefinition leg_r1 = leg_r.addOrReplaceChild("leg_r1", CubeListBuilder.create().texOffs(82, 28).addBox(-6.0F, -2.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
+        PartDefinition leg_r3_a = leg_r3.addOrReplaceChild("leg_r3_a", CubeListBuilder.create().texOffs(82, 28).addBox(-6.0F, -2.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(32, 44).addBox(-11.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.7854F, 0.0F));
 
-        PartDefinition leg_r1a = leg_r1.addOrReplaceChild("leg_r1a", CubeListBuilder.create().texOffs(124, 146).mirror().addBox(-39.0F, -3.0F, -3.0F, 8.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
+        PartDefinition leg_r3_b = leg_r3_a.addOrReplaceChild("leg_r3_b", CubeListBuilder.create().texOffs(124, 146).mirror().addBox(-39.0F, -3.0F, -3.0F, 8.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
                 .texOffs(98, 4).addBox(-31.0F, -2.0F, -2.0F, 27.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(52, 0).mirror().addBox(-31.0F, -3.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
                 .texOffs(52, 0).addBox(-31.0F, 2.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(95, 86).addBox(-4.0F, -3.0F, -3.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-8.5F, 0.0F, 1.5F, 0.0F, 0.0F, 1.1781F));
 
-        PartDefinition leg_r1b = leg_r1a.addOrReplaceChild("leg_r1b", CubeListBuilder.create().texOffs(0, 165).mirror().addBox(-61.0F, -2.0F, -2.5F, 63.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-37.0F, 0.0F, -1.5F, 0.0F, 0.0F, -2.2689F));
+        PartDefinition leg_r3_c = leg_r3_b.addOrReplaceChild("leg_r3_c", CubeListBuilder.create(), PartPose.offset(-37.0F, 0.0F, -1.5F));
 
-        PartDefinition leg_r2 = leg_r.addOrReplaceChild("leg_r2", CubeListBuilder.create().texOffs(82, 28).mirror().addBox(-6.0F, -2.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(32, 44).mirror().addBox(-11.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.7854F, 0.0F));
-
-        PartDefinition leg_r2a = leg_r2.addOrReplaceChild("leg_r2a", CubeListBuilder.create().texOffs(95, 86).mirror().addBox(-4.0F, -3.0F, -3.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(98, 4).mirror().addBox(-31.0F, -2.0F, -2.0F, 27.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(52, 0).addBox(-31.0F, 2.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
-                .texOffs(52, 0).mirror().addBox(-31.0F, -3.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(124, 146).mirror().addBox(-39.0F, -3.0F, -3.0F, 8.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-8.5F, 0.0F, 1.5F, 0.0F, 0.0F, 0.6545F));
-
-        PartDefinition leg_r2b = leg_r2a.addOrReplaceChild("leg_r2b", CubeListBuilder.create().texOffs(0, 165).mirror().addBox(-61.0F, -2.0F, -2.5F, 63.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-37.0F, 0.0F, -1.5F, 0.0F, 0.0F, -1.9635F));
-
-        PartDefinition leg_r3 = leg_r.addOrReplaceChild("leg_r3", CubeListBuilder.create().texOffs(82, 28).mirror().addBox(-6.0F, -2.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(32, 44).mirror().addBox(-11.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.7854F, 0.0F));
-
-        PartDefinition leg_r3a = leg_r3.addOrReplaceChild("leg_r3a", CubeListBuilder.create().texOffs(95, 86).mirror().addBox(-4.0F, -3.0F, -3.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(98, 4).mirror().addBox(-31.0F, -2.0F, -2.0F, 27.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(52, 0).addBox(-31.0F, 2.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
-                .texOffs(52, 0).mirror().addBox(-31.0F, -3.0F, -3.0F, 27.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(124, 146).mirror().addBox(-39.0F, -3.0F, -3.0F, 8.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-8.5F, 0.0F, 1.5F, 0.0F, 0.0F, 1.5708F));
-
-        PartDefinition leg_r3b = leg_r3a.addOrReplaceChild("leg_r3b", CubeListBuilder.create().texOffs(0, 165).mirror().addBox(-61.0F, -2.0F, -2.5F, 63.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-37.0F, 0.0F, -1.5F, 0.0F, 0.0F, -2.2689F));
-
-        PartDefinition leg2_l = body.addOrReplaceChild("leg2_l", CubeListBuilder.create(), PartPose.offset(12.0F, -3.5F, -3.0F));
-
-        PartDefinition leg2_l1 = leg2_l.addOrReplaceChild("leg2_l1", CubeListBuilder.create().texOffs(84, 28).addBox(-2.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(4.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
-
-        PartDefinition leg2_l1a = leg2_l1.addOrReplaceChild("leg2_l1a", CubeListBuilder.create().texOffs(58, 145).addBox(-2.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5F, 0.0F, 1.5F, 0.0F, 0.0F, -1.0036F));
-
-        PartDefinition leg2_l1b = leg2_l1a.addOrReplaceChild("leg2_l1b", CubeListBuilder.create().texOffs(32, 165).addBox(-2.0F, -2.0F, -2.5F, 31.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(12.0F, 0.0F, -1.5F, 0.0F, 0.0F, 2.2253F));
-
-        PartDefinition leg2_l2 = leg2_l.addOrReplaceChild("leg2_l2", CubeListBuilder.create().texOffs(84, 28).addBox(-2.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(4.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
-
-        PartDefinition leg2_l2a = leg2_l2.addOrReplaceChild("leg2_l2a", CubeListBuilder.create().texOffs(58, 145).addBox(-2.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5F, 0.0F, 1.5F, 0.0F, 0.0F, 0.4363F));
-
-        PartDefinition leg2_l2b = leg2_l2a.addOrReplaceChild("leg2_l2b", CubeListBuilder.create().texOffs(32, 165).addBox(-2.0F, -2.0F, -2.5F, 31.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(12.0F, 0.0F, -1.5F, 0.0F, 0.0F, 1.0036F));
-
-        PartDefinition leg2_l3 = leg2_l.addOrReplaceChild("leg2_l3", CubeListBuilder.create().texOffs(84, 28).addBox(-2.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(4.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
-
-        PartDefinition leg2_l3a = leg2_l3.addOrReplaceChild("leg2_l3a", CubeListBuilder.create().texOffs(58, 145).addBox(-2.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5F, 0.0F, 1.5F, 0.0F, 0.0F, -1.8326F));
-
-        PartDefinition leg2_l3b = leg2_l3a.addOrReplaceChild("leg2_l3b", CubeListBuilder.create().texOffs(32, 165).addBox(-2.0F, -2.0F, -2.5F, 31.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(12.0F, 0.0F, -1.5F, 0.0F, 0.0F, 2.2689F));
-
-        PartDefinition leg2_r = body.addOrReplaceChild("leg2_r", CubeListBuilder.create(), PartPose.offset(-12.0F, -3.5F, -3.0F));
-
-        PartDefinition leg2_r1 = leg2_r.addOrReplaceChild("leg2_r1", CubeListBuilder.create().texOffs(84, 28).addBox(-4.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(-9.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
-
-        PartDefinition leg2_r1a = leg2_r1.addOrReplaceChild("leg2_r1a", CubeListBuilder.create().texOffs(58, 145).mirror().addBox(-14.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-6.5F, 0.0F, 1.5F, 0.0F, 0.0F, 1.0036F));
-
-        PartDefinition leg2_r1b = leg2_r1a.addOrReplaceChild("leg2_r1b", CubeListBuilder.create().texOffs(32, 165).mirror().addBox(-29.0F, -2.0F, -2.5F, 31.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-12.0F, 0.0F, -1.5F, 0.0F, 0.0F, -2.2253F));
-
-        PartDefinition leg2_r2 = leg2_r.addOrReplaceChild("leg2_r2", CubeListBuilder.create().texOffs(84, 28).mirror().addBox(-4.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(32, 44).mirror().addBox(-9.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offset(0.0F, 0.0F, 0.0F));
-
-        PartDefinition leg2_r2a = leg2_r2.addOrReplaceChild("leg2_r2a", CubeListBuilder.create().texOffs(58, 145).mirror().addBox(-14.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-6.5F, 0.0F, 1.5F, 0.0F, 0.0F, -0.4363F));
-
-        PartDefinition leg2_r2b = leg2_r2a.addOrReplaceChild("leg2_r2b", CubeListBuilder.create().texOffs(32, 165).mirror().addBox(-29.0F, -2.0F, -2.5F, 31.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-12.0F, 0.0F, -1.5F, 0.0F, 0.0F, -1.0036F));
-
-        PartDefinition leg2_r3 = leg2_r.addOrReplaceChild("leg2_r3", CubeListBuilder.create().texOffs(84, 28).mirror().addBox(-4.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(32, 44).mirror().addBox(-9.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offset(0.0F, 0.0F, 0.0F));
-
-        PartDefinition leg2_r3a = leg2_r3.addOrReplaceChild("leg2_r3a", CubeListBuilder.create().texOffs(58, 145).mirror().addBox(-14.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-6.5F, 0.0F, 1.5F, 0.0F, 0.0F, 1.8326F));
-
-        PartDefinition leg2_r3b = leg2_r3a.addOrReplaceChild("leg2_r3b", CubeListBuilder.create().texOffs(32, 165).mirror().addBox(-29.0F, -2.0F, -2.5F, 31.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-12.0F, 0.0F, -1.5F, 0.0F, 0.0F, -2.2689F));
-
-        PartDefinition leg3_l = body.addOrReplaceChild("leg3_l", CubeListBuilder.create(), PartPose.offset(12.0F, 0.0F, -18.0F));
-
-        PartDefinition leg3_l1 = leg3_l.addOrReplaceChild("leg3_l1", CubeListBuilder.create().texOffs(84, 28).addBox(-2.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(4.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
-
-        PartDefinition leg3_l1a = leg3_l1.addOrReplaceChild("leg3_l1a", CubeListBuilder.create().texOffs(58, 154).addBox(-2.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5F, 0.0F, 1.5F, 0.0F, 0.0F, -0.7854F));
-
-        PartDefinition leg3_l1b = leg3_l1a.addOrReplaceChild("leg3_l1b", CubeListBuilder.create().texOffs(36, 165).addBox(-2.0F, -2.0F, -2.5F, 27.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(13.0F, 0.0F, -1.5F, 0.0F, 0.0F, 1.8762F));
-
-        PartDefinition leg3_l2 = leg3_l.addOrReplaceChild("leg3_l2", CubeListBuilder.create().texOffs(84, 28).addBox(-2.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(4.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
-
-        PartDefinition leg3_l2a = leg3_l2.addOrReplaceChild("leg3_l2a", CubeListBuilder.create().texOffs(58, 154).addBox(-2.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5F, 0.0F, 1.5F, 0.0F, 0.0F, 0.3927F));
-
-        PartDefinition leg3_l2b = leg3_l2a.addOrReplaceChild("leg3_l2b", CubeListBuilder.create().texOffs(36, 165).addBox(-2.0F, -2.0F, -2.5F, 27.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(13.0F, 0.0F, -1.5F, 0.0F, 0.0F, 1.1345F));
-
-        PartDefinition leg3_l3 = leg3_l.addOrReplaceChild("leg3_l3", CubeListBuilder.create().texOffs(84, 28).addBox(-2.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(4.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
-
-        PartDefinition leg3_l3a = leg3_l3.addOrReplaceChild("leg3_l3a", CubeListBuilder.create().texOffs(58, 154).addBox(-2.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5F, 0.0F, 1.5F, 0.0F, 0.0F, -1.5708F));
-
-        PartDefinition leg3_l3b = leg3_l3a.addOrReplaceChild("leg3_l3b", CubeListBuilder.create().texOffs(36, 165).addBox(-2.0F, -2.0F, -2.5F, 27.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(26, 69).addBox(-2.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(13.0F, 0.0F, -1.5F, 0.0F, 0.0F, 1.9548F));
-
-        PartDefinition leg3_r = body.addOrReplaceChild("leg3_r", CubeListBuilder.create(), PartPose.offset(-12.0F, 0.0F, -18.0F));
-
-        PartDefinition leg3_r1 = leg3_r.addOrReplaceChild("leg3_r1", CubeListBuilder.create().texOffs(84, 28).addBox(-4.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 44).addBox(-9.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.3927F, 0.0F));
-
-        PartDefinition leg3_r1a = leg3_r1.addOrReplaceChild("leg3_r1a", CubeListBuilder.create().texOffs(58, 154).mirror().addBox(-14.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-6.5F, 0.0F, 1.5F, 0.0F, 0.0F, 0.7854F));
-
-        PartDefinition leg3_r1b = leg3_r1a.addOrReplaceChild("leg3_r1b", CubeListBuilder.create().texOffs(36, 165).mirror().addBox(-25.0F, -2.0F, -2.5F, 27.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-13.0F, 0.0F, -1.5F, 0.0F, 0.0F, -1.8762F));
-
-        PartDefinition leg3_r2 = leg3_r.addOrReplaceChild("leg3_r2", CubeListBuilder.create().texOffs(84, 28).mirror().addBox(-4.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(32, 44).mirror().addBox(-9.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.3927F, 0.0F));
-
-        PartDefinition leg3_r2a = leg3_r2.addOrReplaceChild("leg3_r2a", CubeListBuilder.create().texOffs(58, 154).mirror().addBox(-14.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-6.5F, 0.0F, 1.5F, 0.0F, 0.0F, -0.3927F));
-
-        PartDefinition leg3_r2b = leg3_r2a.addOrReplaceChild("leg3_r2b", CubeListBuilder.create().texOffs(36, 165).mirror().addBox(-25.0F, -2.0F, -2.5F, 27.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-13.0F, 0.0F, -1.5F, 0.0F, 0.0F, -1.1345F));
-
-        PartDefinition leg3_r3 = leg3_r.addOrReplaceChild("leg3_r3", CubeListBuilder.create().texOffs(84, 28).mirror().addBox(-4.0F, -2.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(32, 44).mirror().addBox(-9.0F, -2.5F, -2.0F, 5.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.3927F, 0.0F));
-
-        PartDefinition leg3_r3a = leg3_r3.addOrReplaceChild("leg3_r3a", CubeListBuilder.create().texOffs(58, 154).mirror().addBox(-14.0F, -3.0F, -3.0F, 16.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-6.5F, 0.0F, 1.5F, 0.0F, 0.0F, 1.5708F));
-
-        PartDefinition leg3_r3b = leg3_r3a.addOrReplaceChild("leg3_r3b", CubeListBuilder.create().texOffs(36, 165).mirror().addBox(-25.0F, -2.0F, -2.5F, 27.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-13.0F, 0.0F, -1.5F, 0.0F, 0.0F, -1.9548F));
+        PartDefinition bone4 = leg_r3_c.addOrReplaceChild("bone4", CubeListBuilder.create().texOffs(0, 165).mirror().addBox(-61.0F, -2.0F, -2.5F, 63.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false)
+                .texOffs(26, 69).mirror().addBox(-10.0F, -1.0F, -1.5F, 12.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -2.2689F));
 
         PartDefinition pump_case = body.addOrReplaceChild("pump_case", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -6.65F, -6.5F, 0.2182F, 0.0F, 0.0F));
 
@@ -584,7 +494,7 @@ public class RepleteModel<T extends RepleteEntity> extends HierarchicalModel<T> 
                 .texOffs(44, 93).addBox(-6.0F, -40.0F, -11.0F, 12.0F, 10.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(78, 93).addBox(-4.0F, -41.0F, -12.0F, 8.0F, 5.0F, 5.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 93).addBox(-17.0F, -57.0F, 1.0F, 13.0F, 19.0F, 9.0F, new CubeDeformation(0.0F))
-                .texOffs(94, 0).addBox(4.0F, -57.0F, 1.0F, 13.0F, 19.0F, 9.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 14.0F, 13.0F));
+                .texOffs(94, 0).addBox(4.0F, -57.0F, 1.0F, 13.0F, 19.0F, 9.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
         PartDefinition cube_r22 = alt.addOrReplaceChild("cube_r22", CubeListBuilder.create().texOffs(124, 114).addBox(-17.0F, -17.0F, -20.0F, 15.0F, 17.0F, 6.0F, new CubeDeformation(0.0F))
                 .texOffs(80, 44).addBox(-15.0F, -11.0F, -14.0F, 11.0F, 11.0F, 24.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.0F, 0.0F, 2.0F, 0.0F, 0.3491F, 0.0F));
@@ -604,50 +514,115 @@ public class RepleteModel<T extends RepleteEntity> extends HierarchicalModel<T> 
         this.root().getAllParts().forEach(ModelPart::resetPose);
 
         this.animateWalk(RepleteAnimations.replete_walk, limbSwing, limbSwingAmount, 2f, 2.5f);
-        if (entity.countdown != 0) {
-            this.animate(entity.idleAnimationState, RepleteAnimations.get_stick_bugged_lol, ageInTicks, 1f);
-        } else if (entity.getFuel() > 0) {
-            this.animate(entity.idleAnimationState, RepleteAnimations.replete_assembly, ageInTicks, 1f);
+        if (entity.animateWalk) {
+            this.animate(entity.idleAnimationState, RepleteAnimations.replete_walk, ageInTicks, 1f);
         } else {
-            this.animate(entity.idleAnimationState, RepleteAnimations.replete_assembly, ageInTicks, 1f);
+            if (entity.countdown != 0) {
+                this.animate(entity.idleAnimationState, RepleteAnimations.get_stick_bugged_lol, ageInTicks, 1f);
+            } else if (entity.getFuel() > 0) {
+                this.animate(entity.idleAnimationState, RepleteAnimations.replete_assembly, ageInTicks, 1f);
+            } else {
+                this.animate(entity.idleAnimationState, RepleteAnimations.replete_assembly, ageInTicks, 1f);
+            }
         }
 
         this.animate(entity.sitDownAnimationState, RepleteAnimations.replete_sit,ageInTicks, 1.0f);
-
         this.animate(entity.sitPoseAnimationState, RepleteAnimations.replete_stay, ageInTicks, 1.0F);
-
         this.animate(entity.sitUpAnimationState, RepleteAnimations.replete_stand, ageInTicks, 1.0F);
+
+        float g = entity.isInPonderScene ? 90 * Mth.PI / 180 : 0;
+        root.yRot = entity.tailHandler.newBodyYRotRadians() + g;
 
         root_util.visible = !BionicsClientConfig.arachnophobia;
         root_alt.visible = BionicsClientConfig.arachnophobia;
 
-        leg3_l.visible = !entity.isInPonderScene ? entity.getAssembly() >= 1 : entity.showleg3L;
-        leg3_r.visible = !entity.isInPonderScene ? entity.getAssembly() >= 2 : entity.showleg3R;
-        leg2_l.visible = !entity.isInPonderScene ? entity.getAssembly() >= 3 : entity.showleg2L;
-        leg2_r.visible = !entity.isInPonderScene ? entity.getAssembly() >= 4 : entity.showleg2R;
-        leg_l.visible = !entity.isInPonderScene ? entity.getAssembly() >= 5 : entity.showleg1L;
-        leg_r.visible = !entity.isInPonderScene ? entity.getAssembly() >= 6 : entity.showleg1R;
+        leg_l3.visible = !entity.isInPonderScene ? entity.getAssembly() >= 1 : entity.showleg3L;
+        leg_r3.visible = !entity.isInPonderScene ? entity.getAssembly() >= 2 : entity.showleg3R;
+        leg_l2.visible = !entity.isInPonderScene ? entity.getAssembly() >= 3 : entity.showleg2L;
+        leg_r2.visible = !entity.isInPonderScene ? entity.getAssembly() >= 4 : entity.showleg2R;
+        leg_l1.visible = !entity.isInPonderScene ? entity.getAssembly() >= 5 : entity.showleg1L;
+        leg_r1.visible = !entity.isInPonderScene ? entity.getAssembly() >= 6 : entity.showleg1R;
 
-        leg_l1.visible = entity.leg_l1.isColliding() && !entity.leg_l2.isColliding();
-        leg_l2.visible = !entity.leg_l1.isColliding();
-        leg_l3.visible = entity.leg_l1.isColliding() && entity.leg_l2.isColliding();
-        leg_r1.visible = entity.leg_r1.isColliding() && !entity.leg_r2.isColliding();
-        leg_r2.visible = !entity.leg_r1.isColliding();
-        leg_r3.visible = entity.leg_r1.isColliding() && entity.leg_r2.isColliding();
+        float lerpSpeed = 0.2f * BionicsMathUtil.adjustForFrameRate();
 
-        leg2_l1.visible = entity.leg2_l1.isColliding() && !entity.leg2_l2.isColliding();
-        leg2_l2.visible = !entity.leg2_l1.isColliding();
-        leg2_l3.visible = entity.leg2_l1.isColliding() && entity.leg2_l2.isColliding();
-        leg2_r1.visible = entity.leg2_r1.isColliding() && !entity.leg2_r2.isColliding();
-        leg2_r2.visible = !entity.leg2_r1.isColliding();
-        leg2_r3.visible = entity.leg2_r1.isColliding() && entity.leg2_r2.isColliding();
+        z_l1 = Mth.approachDegrees(z_l1, (float) BionicsMathUtil.groundOffset(entity, entity.leg_l1, -1, 1) * -50 * Mth.PI / 180, lerpSpeed);
+        y_l1 = Mth.approachDegrees(y_l1, (float) BionicsMathUtil.groundOffset(entity, entity.leg_l1, -1, 1) * 10 * Mth.PI / 180, lerpSpeed);
+        z_r1 = Mth.approachDegrees(z_r1, (float) BionicsMathUtil.groundOffset(entity, entity.leg_r1, -1, 1) * 50 * Mth.PI / 180, lerpSpeed);
+        y_r1 = Mth.approachDegrees(y_r1, (float) BionicsMathUtil.groundOffset(entity, entity.leg_r1, -1, 1) * -10 * Mth.PI / 180, lerpSpeed);
 
-        leg3_l1.visible = entity.leg3_l1.isColliding() && !entity.leg3_l2.isColliding();
-        leg3_l2.visible = !entity.leg3_l1.isColliding();
-        leg3_l3.visible = entity.leg3_l1.isColliding() && entity.leg3_l2.isColliding();
-        leg3_r1.visible = entity.leg3_r1.isColliding() && !entity.leg3_r2.isColliding();
-        leg3_r2.visible = !entity.leg3_r1.isColliding();
-        leg3_r3.visible = entity.leg3_r1.isColliding() && entity.leg3_r2.isColliding();
+        z_l2 = Mth.approachDegrees(z_l2, (float) BionicsMathUtil.groundOffset(entity, entity.leg_l2, -1, 1) * -45 * Mth.PI / 180, lerpSpeed);
+        y_l2 = Mth.approachDegrees(y_l2, (float) BionicsMathUtil.groundOffset(entity, entity.leg_l2, -1, 1) * 10 * Mth.PI / 180, lerpSpeed);
+        z_r2 = Mth.approachDegrees(z_r2, (float) BionicsMathUtil.groundOffset(entity, entity.leg_r2, -1, 1) * 45 * Mth.PI / 180, lerpSpeed);
+        y_r2 = Mth.approachDegrees(y_r2, (float) BionicsMathUtil.groundOffset(entity, entity.leg_r2, -1, 1) * -10 * Mth.PI / 180, lerpSpeed);
+
+        x_l3 = Mth.approachDegrees(x_l3, (float) BionicsMathUtil.groundOffset(entity, entity.leg_l3, -1, 1) * 40 * Mth.PI / 180, lerpSpeed);
+        x_r3 = Mth.approachDegrees(x_r3, (float) BionicsMathUtil.groundOffset(entity, entity.leg_r3, -1, 1) * 40 * Mth.PI / 180, lerpSpeed);
+
+        y_l3 = Mth.approachDegrees(y_l3, (float) BionicsMathUtil.groundOffset(entity, entity.leg_l3, -1, 1) * -10 * Mth.PI / 180, lerpSpeed);
+        y_r3 = Mth.approachDegrees(y_r3, (float) BionicsMathUtil.groundOffset(entity, entity.leg_r3, -1, 1) * 10 * Mth.PI / 180, lerpSpeed);
+
+        leg_l1.zRot = z_l1;
+        leg_l1.yRot = y_l1;
+        leg_r1.zRot = z_r1;
+        leg_r1.yRot = y_r1;
+
+        leg_l2.zRot = z_l2;
+        leg_l2.yRot = y_l2;
+        leg_r2.zRot = z_r2;
+        leg_r2.yRot = y_r2;
+
+        leg_l3.xRot = x_l3;
+        leg_r3.xRot = x_r3;
+
+        leg_l3.yRot = y_l3;
+        leg_r3.yRot = y_r3;
+
+        float f = 1;
+        if (BionicsMathUtil.groundOffset(entity, entity.leg_l1, -1, 1) < 0) {
+            f = -3f;
+        }
+        x_l1 = Mth.approachDegrees(x_l1, (float) (Math.pow((BionicsMathUtil.groundOffset(entity, entity.leg_l1, -1, 1) * 4), 2)) * Mth.PI / 180 * f, lerpSpeed);
+        leg_l1_c.zRot = x_l1;
+
+        if (BionicsMathUtil.groundOffset(entity, entity.leg_r1, -1, 1) < 0) {
+            f = -3f;
+        } else {
+            f = 1;
+        }
+        x_r1 = Mth.approachDegrees(x_r1, (float) (Math.pow((BionicsMathUtil.groundOffset(entity, entity.leg_r1, -1, 1) * 4), 2)) * Mth.PI / 180 * -f, lerpSpeed);
+        leg_r1_c.zRot = x_r1;
+
+        if (BionicsMathUtil.groundOffset(entity, entity.leg_l2, -1, 1) < 0) {
+            f = -5;
+        } else {
+            f = 1;
+        }
+        x_l2 = Mth.approachDegrees(x_l2, (float) (Math.pow((BionicsMathUtil.groundOffset(entity, entity.leg_l2, -1, 1) * 3), 2)) * Mth.PI / 180 * f, lerpSpeed);
+        leg_l2_c.zRot = x_l2;
+
+        if (BionicsMathUtil.groundOffset(entity, entity.leg_r2, -1, 1) < 0) {
+            f = -5;
+        } else {
+            f = 1;
+        }
+        x_r2 = Mth.approachDegrees(x_r2, (float) (Math.pow((BionicsMathUtil.groundOffset(entity, entity.leg_r2, -1, 1) * 3), 2)) * Mth.PI / 180 * -f, lerpSpeed);
+        leg_r2_c.zRot = x_r2;
+
+        if (BionicsMathUtil.groundOffset(entity, entity.leg_l3, -1, 1) < 0) {
+            f = -1;
+        } else {
+            f = 1;
+        }
+        z_l3 = Mth.approachDegrees(z_l3, (float) (Math.pow((BionicsMathUtil.groundOffset(entity, entity.leg_l3, -1, 1) * 4), 2)) * Mth.PI / 180 * f, lerpSpeed);
+        leg_l3_c.zRot = z_l3;
+
+        if (BionicsMathUtil.groundOffset(entity, entity.leg_r3, -1, 1) < 0) {
+            f = -1;
+        } else {
+            f = 1;
+        }
+        z_r3 = Mth.approachDegrees(z_r3, (float) (Math.pow((BionicsMathUtil.groundOffset(entity, entity.leg_r3, -1, 1) * 4), 2)) * Mth.PI / 180 * -f, lerpSpeed);
+        leg_r3_c.zRot = z_r3;
 
         tank.visible = !entity.isInPonderScene ? entity.getAssembly() > 7 : entity.showTank;
         tank_single.visible = !entity.isInPonderScene ? entity.getAssembly() == 8 : entity.showTankSingle;
@@ -658,7 +633,7 @@ public class RepleteModel<T extends RepleteEntity> extends HierarchicalModel<T> 
         tank_5.visible = !entity.isInPonderScene ? entity.getAssembly() >= 12 : entity.showTank5;
         tank_cap.y = !entity.isInPonderScene ? (-(entity.getAssembly() * 16) + 108) : entity.ponderTankOffset;
         pump.visible = !entity.isInPonderScene ? entity.getAssembly() > 6 : entity.showPump;
-        stand.visible = !entity.isInPonderScene ? entity.getAssembly() < 12 : !entity.showleg1R;
+        stand.visible = !entity.isInPonderScene ? entity.getAssembly() < 12 : !entity.showleg3R;
 
         tank.y = entity.getYOffs() * 16 - 20;
 

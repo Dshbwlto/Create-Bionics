@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import net.createmod.catnip.lang.FontHelper;
 import net.dshbwlto.createbionics.Util.BionicsEntityDataSerializers;
+import net.dshbwlto.createbionics.Util.BionicsNetworking;
 import net.dshbwlto.createbionics.Util.BionicsPartialModels;
 import net.dshbwlto.createbionics.Util.BionicsDataComponentTypes;
 import net.dshbwlto.createbionics.entity.BionicsEntities;
@@ -32,6 +33,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.apache.commons.lang3.tuple.Pair;
@@ -133,6 +135,8 @@ public class CreateBionics {
 
         BionicsEntityDataSerializers.SERIALIZERS.register(modEventBus);
 
+        modEventBus.addListener(BionicsNetworking::register);
+
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
@@ -149,6 +153,10 @@ public class CreateBionics {
     private void commonSetup(final FMLCommonSetupEvent event) {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
+    }
+
+    public static void sendMSGToServer(net.minecraft.network.protocol.common.custom.CustomPacketPayload message) {
+        PacketDistributor.sendToServer(message);
     }
 
     // Add the example block item to the building blocks tab

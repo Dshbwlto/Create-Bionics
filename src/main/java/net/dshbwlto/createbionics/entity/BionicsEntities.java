@@ -2,7 +2,6 @@
 package net.dshbwlto.createbionics.entity;
 
 import net.dshbwlto.createbionics.CreateBionics;
-import net.dshbwlto.createbionics.entity.api.MultiPartRobot;
 import net.dshbwlto.createbionics.entity.custom.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -19,23 +18,18 @@ public class BionicsEntities {
     public static final Supplier<EntityType<AnoleEntity>> ANOLE =
             ENTITIES.register("anole", () -> EntityType.Builder.of(AnoleEntity::new, MobCategory.CREATURE)
                     .sized(0.5f, 0.25f).build("anole"));
-
-    public static final DeferredHolder<EntityType<?>, EntityType<MultiPartRobot<?>>> REPLETE = ENTITIES.register("replete",
-            () -> EntityType.Builder.of(RepleteEntity::new, MobCategory.CREATURE)
-                    .sized(3f, 2f).build("replete"));
-
-    public static final DeferredHolder<EntityType<?>, EntityType<MultiPartRobot<?>>> OXHAULER = ENTITIES.register("oxhauler",
-            () -> EntityType.Builder.of(OxhaulerEntity::new, MobCategory.CREATURE)
-                    .sized(2f, 2f).build("oxhauler"));
-
-    public static final DeferredHolder<EntityType<?>, EntityType<MultiPartRobot<?>>> ORGAN = ENTITIES.register("organ",
-            () -> EntityType.Builder.of(OrganEntity::new, MobCategory.CREATURE)
-                    .sized(2.5f, 6f).build("organ"));
-
+    public static final Supplier<EntityType<RepleteEntity>> REPLETE =
+            ENTITIES.register("replete", () -> EntityType.Builder.of(RepleteEntity::new, MobCategory.CREATURE)
+                    .sized(2, 2).build("replete"));
+    public static final Supplier<EntityType<OxhaulerEntity>> OXHAULER =
+            ENTITIES.register("oxhauler", () -> EntityType.Builder.of(OxhaulerEntity::new, MobCategory.CREATURE)
+                    .sized(2, 2).build("oxhauler"));
+    public static final Supplier<EntityType<OrganEntity>> ORGAN =
+            ENTITIES.register("organ", () -> EntityType.Builder.of(OrganEntity::new, MobCategory.CREATURE)
+                    .sized(2.5f, 6).build("organ"));
     public static final Supplier<EntityType<SeekerEntity>> SEEKER =
             ENTITIES.register("seeker", () -> EntityType.Builder.of(SeekerEntity::new, MobCategory.CREATURE)
                     .sized(1f, 0.3f).build("seeker"));
-
     public static final Supplier<EntityType<MatchboxEntity>> MATCHBOX =
             ENTITIES.register("matchbox", () -> EntityType.Builder.of(MatchboxEntity::new, MobCategory.CREATURE)
                     .sized(1.2f, 0.75f).build("matchbox"));

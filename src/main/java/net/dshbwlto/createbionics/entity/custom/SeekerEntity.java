@@ -4,7 +4,7 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.logistics.packagerLink.WiFiParticle;
 import net.dshbwlto.createbionics.Util.BionicsDataComponentTypes;
-import net.dshbwlto.createbionics.Util.TimeUtil;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
 import net.dshbwlto.createbionics.entity.api.AbstractRobot;
 import net.dshbwlto.createbionics.entity.client.RobotVariant;
 import net.dshbwlto.createbionics.entity.client.seeker.SeekerPickaxe;
@@ -64,6 +64,7 @@ public class SeekerEntity extends AbstractRobot {
     public boolean scanning = false;
     public boolean invisible = false;
     public boolean isDigging;
+    public boolean isInPonderScene;
     private BlockPos foundBlock;
     public TagKey<Block> target;
     public AnimationState digAnimationState = new AnimationState();
@@ -78,6 +79,23 @@ public class SeekerEntity extends AbstractRobot {
     public final AnimationState sitPoseAnimationState = new AnimationState();
     public final AnimationState sitUpAnimationState = new AnimationState();
 
+    public void ponderDigStart() {
+        this.digAnimationState.start(tickCount);
+    }
+    public void ponderSprintParticles() {
+        for (int i = 0; i < 20; i++) {
+            spawnSprintParticle();
+        }
+    }
+    public void ponderReturnStart() {
+        this.returnAnimationState.start(tickCount);
+    }
+    public void ponderDeployStart() {
+        this.deployAnimationState.start(tickCount);
+    }
+    public void ponderCollapseStart() {
+        this.collapseAnimationState.start(tickCount);
+    }
     public static final EntityDataAccessor<Integer> PICK_MAP =
             SynchedEntityData.defineId(SeekerEntity.class, EntityDataSerializers.INT);
 
@@ -168,7 +186,7 @@ public class SeekerEntity extends AbstractRobot {
     }
 
     public void aiStep() {
-        if (this.level().isClientSide && isFueled() && digCountdown == -1) {
+        if (this.level().isClientSide && isFueled() && digCountdown == -1 && !invisible) {
             this.level().addParticle(ParticleTypes.SMOKE, this.getRandomX(0.5F), this.getRandomY(), this.getRandomZ(0.5F), 0.0F, 0.0F, 0.0F);
         }
         super.aiStep();
@@ -208,7 +226,7 @@ public class SeekerEntity extends AbstractRobot {
     public void tick() {
         super.tick();
 
-        if (x != -1 && z < 101 && scanning) {
+        if (x != -1 && z < 101 && scanning && !isInPonderScene) {
             searchArea(x, y, z);
             x += 5;
             if (x == 100) {
@@ -613,7 +631,7 @@ public class SeekerEntity extends AbstractRobot {
         tooltip.add(Component.literal("     ")
                 .append(Component.translatable("entity.createbionics.tooltip.fuel")
                         .append(getFuel() == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite")
-                                .getString() : TimeUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
+                                .getString() : BionicsMathUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
 
         return true;
     }

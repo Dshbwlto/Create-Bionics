@@ -41,10 +41,10 @@ public class InventoryPreviewItem extends Item {
             advanceRobot();
         }
     }
-
     @OnlyIn(Dist.CLIENT)
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(SimpleCustomRenderer.create(this, new InventoryPreviewItemRenderer()));
     }
+
 }

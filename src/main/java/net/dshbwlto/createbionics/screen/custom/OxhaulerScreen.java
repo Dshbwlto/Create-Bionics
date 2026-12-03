@@ -59,13 +59,13 @@ public class OxhaulerScreen  extends AbstractContainerScreen<OxhaulerMenu> {
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
 
-        this.addOxhaulerButton(new OxhaulerScreen.OxhaulerUpButton(x + 149, y + 67) {
+        this.addOxhaulerButton(new OxhaulerScreen.OxhaulerUpButton(x + 158, y + 67) {
             @Override
             public boolean isActive() {
                 return oxhauler.pageCount > 1;
             }
         });
-        this.addOxhaulerButton(new OxhaulerScreen.OxhaulerDownButton(x + 149, y + 84) {
+        this.addOxhaulerButton(new OxhaulerScreen.OxhaulerDownButton(x + 158, y + 84) {
             @Override
             public boolean isActive() {
                 return oxhauler.pageCount < 6;
@@ -101,14 +101,16 @@ public class OxhaulerScreen  extends AbstractContainerScreen<OxhaulerMenu> {
             pGuiGraphics.blit(GUI_TEXTURE_6, x-32, y-33, 0, 0, 218, 236);
         }
 
-        InventoryScreen.renderEntityInInventoryFollowsMouse(pGuiGraphics, x -16, y, x + 36, y + 52, 15, 0.25f,
+        oxhauler.isInInventoryScreen = true;
+        InventoryScreen.renderEntityInInventoryFollowsMouse(pGuiGraphics, x -7, y, x + 45, y + 52, 15, 0.25f,
                 this.xMouse, this.yMouse, this.oxhauler);
+        oxhauler.isInInventoryScreen = false;
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderLabels(guiGraphics, mouseX, mouseY);
-        guiGraphics.drawString(this.font, Component.translatable("entity.createbionics.all.page_progress", oxhauler.pageCount, 6), 109, 45, 0xFFFFFF, true);
+        guiGraphics.drawString(this.font, Component.translatable("entity.createbionics.all.page_progress", oxhauler.pageCount, 6), 118, 45, 0xFFFFFF, true);
     }
 
     @Override

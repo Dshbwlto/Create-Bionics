@@ -3,7 +3,7 @@ package net.dshbwlto.createbionics.entity.custom;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllSoundEvents;
 import net.dshbwlto.createbionics.Util.BionicsDataComponentTypes;
-import net.dshbwlto.createbionics.Util.TimeUtil;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
 import net.dshbwlto.createbionics.entity.api.AbstractRobot;
 import net.dshbwlto.createbionics.entity.client.RobotVariant;
 import net.dshbwlto.createbionics.item.BionicsItems;
@@ -44,6 +44,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
+import org.checkerframework.checker.units.qual.C;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -54,6 +55,8 @@ public class MatchboxEntity extends AbstractRobot {
     private int idleAnimationTimeout = 0;
     private int collapseCountdown = -1;
     public int maxCount = 256;
+    public boolean isInPonderScene = false;
+    public boolean invisible = false;
 
     public final AnimationState sitDownAnimationState = new AnimationState();
     public final AnimationState sitPoseAnimationState = new AnimationState();
@@ -61,6 +64,13 @@ public class MatchboxEntity extends AbstractRobot {
 
     public AnimationState deployAnimationState = new AnimationState();
     public AnimationState collapseAnimationState = new AnimationState();
+
+    public void ponderDeployStart() {
+        deployAnimationState.start(tickCount);
+    }
+    public void ponderCollapseStart() {
+        collapseAnimationState.start(tickCount);
+    }
 
     public static final EntityDataAccessor<Integer> PLACEABLE =
             SynchedEntityData.defineId(MatchboxEntity.class, EntityDataSerializers.INT);
@@ -73,8 +83,6 @@ public class MatchboxEntity extends AbstractRobot {
         } else {
             entityData.set(PLACEABLE, 0);
         }
-        player.displayClientMessage(Component.translatable("entity.createbionics.all.place.tooltip")
-                .append(Component.translatable("entity.createbionics.all.place." + entityData.get(PLACEABLE))), true);
     }
 
     public static final EntityDataAccessor<Integer> TORCHES =
@@ -483,7 +491,7 @@ public class MatchboxEntity extends AbstractRobot {
         if (x == 0) {
             return 15;
         } else if (x == 1) {
-            return block;
+            return block + 1;
         } else {
             return Math.max(block, sky);
         }
@@ -517,8 +525,30 @@ public class MatchboxEntity extends AbstractRobot {
         tooltip.add(Component.literal("     ")
                 .append(Component.translatable("entity.createbionics.tooltip.fuel")
                         .append(getFuel() == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite").getString()
-                                : TimeUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
+                                : BionicsMathUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
+        if (isPlayerSneaking) {
+        tooltip.add(Component.literal("    ").append(Component.translatable("entity.createbionics.tooltip.light")));
 
+        tooltip.add(Component.literal("     ").append(Component.translatable("entity.createbionics.all.place.tooltip")).withColor(11184810));
+
+        tooltip.add(Component.literal("      ").append(Component.translatable("entity.createbionics.all.place." + entityData.get(PLACEABLE))));
+
+        tooltip.add(Component.literal("     ")
+                .append(Component.translatable("entity.createbionics.tooltip.sky").setStyle(Style.EMPTY.withColor(11184810))
+                .append(Component.literal("" + level().getBrightness(LightLayer.SKY, blockPosition())).setStyle(Style.EMPTY.withColor(0xffffff)))));
+        tooltip.add(Component.literal("     ")
+                .append(Component.translatable("entity.createbionics.tooltip.block")).setStyle(Style.EMPTY.withColor(11184810))
+                .append(Component.literal("" + level().getBrightness(LightLayer.BLOCK, blockPosition())).setStyle(Style.EMPTY.withColor(0xffffff))));
+            if (entityData.get(PLACEABLE) == 0) {
+                tooltip.add(Component.literal("     ")
+                        .append(Component.translatable("entity.createbionics.tooltip.combined")).withColor(11184810)
+                        .append(Component.literal("0").withColor(5592405)));
+            } else {
+                tooltip.add(Component.literal("     ")
+                        .append(Component.translatable("entity.createbionics.tooltip.combined")).withColor(11184810)
+                        .append(Component.literal("" + getBrightness(blockPosition())).withColor(0xffffff)));
+            }
+        }
         return true;
     }
 }

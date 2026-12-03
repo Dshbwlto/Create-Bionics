@@ -2,8 +2,7 @@
 package net.dshbwlto.createbionics.item.custom;
 
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
-import net.dshbwlto.createbionics.BionicsClientConfig;
-import net.dshbwlto.createbionics.Util.TimeUtil;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
 import net.dshbwlto.createbionics.Util.BionicsDataComponentTypes;
 import net.dshbwlto.createbionics.entity.api.AbstractRobot;
 import net.dshbwlto.createbionics.entity.custom.MatchboxEntity;
@@ -71,31 +70,20 @@ public class MatchboxItem extends RobotSpawnerItem {
         tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.torches").append(Component.literal("" + torches).setStyle(Style.EMPTY.withColor(torchColor))));
 
         if (fuel != 0) {
-            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.fuel").append(fuel == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite").getString() : TimeUtil.ticksToMinutes(fuel)).setStyle(Style.EMPTY.withColor(fuelColor)));
+            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.fuel").append(fuel == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite").getString() : BionicsMathUtil.ticksToMinutes(fuel)).setStyle(Style.EMPTY.withColor(fuelColor)));
         } else {
             tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.fuel").append("0:00").setStyle(Style.EMPTY.withColor(fuelColor)));
         }
         if (name != null) {
             tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.name").append(Component.literal(name)));
         }
-        tooltipComponents.add(Component.literal(""));
-
-        if (Screen.hasAltDown()) {
-            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.variant_list2"));
-            tooltipComponents.add(Component.literal(""));
-            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.variant_" + 0).setStyle(Style.EMPTY.withColor(0xC9974C)));
-            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.variant_" + 1).setStyle(Style.EMPTY.withColor(0xF1DD79)));
-            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.variant_" + 2).setStyle(Style.EMPTY.withColor(11184810)));
-        } else {
-            tooltipComponents.add(Component.translatable("entity.createbionics.tooltip.variant_list1"));
-        }
 
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
-
     @Override
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {
         consumer.accept(SimpleCustomRenderer.create(this, new MatchboxItemRenderer()));
     }
+
 }

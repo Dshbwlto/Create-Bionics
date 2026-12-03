@@ -191,7 +191,6 @@ public class MatchboxModel<T extends MatchboxEntity> extends HierarchicalModel<T
 
         abdomen1.visible = entity.isPlaceable();
         abdomen2.visible = !entity.isPlaceable();
-
         torch1.visible = entity.torchCount() > 0;
         torch2.visible = entity.torchCount() >= (entity.maxCount / 8);
         torch3.visible = entity.torchCount() >= (entity.maxCount / 8) * 2;

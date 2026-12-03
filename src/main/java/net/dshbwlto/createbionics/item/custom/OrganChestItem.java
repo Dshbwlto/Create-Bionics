@@ -16,7 +16,6 @@ public class OrganChestItem extends Item {
     public OrganChestItem(Properties properties) {
         super(properties);
     }
-
     @Override
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {

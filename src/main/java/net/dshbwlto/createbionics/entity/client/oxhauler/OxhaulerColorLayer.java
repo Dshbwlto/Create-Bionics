@@ -23,7 +23,7 @@ public class OxhaulerColorLayer extends RenderLayer<OxhaulerEntity, OxhaulerMode
 
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, OxhaulerEntity livingEntity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        int i = livingEntity.getTypeColor();
+        int i = livingEntity.getColor();
         this.getParentModel().copyPropertiesTo(this.model);
         this.model.prepareMobModel(livingEntity, limbSwing, limbSwingAmount, partialTicks);
         this.model.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);

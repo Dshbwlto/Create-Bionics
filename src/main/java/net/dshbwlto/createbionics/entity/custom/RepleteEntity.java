@@ -7,11 +7,13 @@ import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.lang.LangBuilder;
 import net.dshbwlto.createbionics.Util.BionicsEntityDataSerializers;
-import net.dshbwlto.createbionics.Util.TimeUtil;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
+import net.dshbwlto.createbionics.entity.api.AbstractRobot;
+import net.dshbwlto.createbionics.entity.api.part.BionicsPartEntity;
+import net.dshbwlto.createbionics.entity.api.part.BionicsTailPartEntity;
+import net.dshbwlto.createbionics.entity.api.tail.AbstractTailHandler;
+import net.dshbwlto.createbionics.entity.api.tail.HorizontalSwingingTailHandler;
 import net.dshbwlto.createbionics.entity.client.RobotVariant;
-import net.dshbwlto.createbionics.entity.part.GroundLevelSamplerPartEntity;
-import net.dshbwlto.createbionics.entity.part.RobotPartEntity;
-import net.dshbwlto.createbionics.entity.api.MultiPartRobot;
 import net.dshbwlto.createbionics.item.BionicsItems;
 import net.dshbwlto.createbionics.sound.BionicsSounds;
 import net.minecraft.ChatFormatting;
@@ -36,7 +38,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Inventory;
@@ -50,8 +51,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.FluidActionResult;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -63,27 +68,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements MenuProvider {
+public class RepleteEntity extends AbstractRobot implements MenuProvider {
     public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
+    public int idleAnimationTimeout = 0;
     public int countdown = 0;
     public float fluidHeight = 0;
-
-    public RobotPartEntity tank;
-    public GroundLevelSamplerPartEntity leg_l1;
-    public GroundLevelSamplerPartEntity leg_l2;
-    public GroundLevelSamplerPartEntity leg_r1;
-    public GroundLevelSamplerPartEntity leg_r2;
-
-    public GroundLevelSamplerPartEntity leg2_l1;
-    public GroundLevelSamplerPartEntity leg2_l2;
-    public GroundLevelSamplerPartEntity leg2_r1;
-    public GroundLevelSamplerPartEntity leg2_r2;
-
-    public GroundLevelSamplerPartEntity leg3_l1;
-    public GroundLevelSamplerPartEntity leg3_l2;
-    public GroundLevelSamplerPartEntity leg3_r1;
-    public GroundLevelSamplerPartEntity leg3_r2;
+    public HorizontalSwingingTailHandler tailHandler;
 
     public boolean isInPonderScene = false;
     public boolean showleg1L;
@@ -101,7 +91,18 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
     public boolean showTank5;
     public boolean showTankTop;
     public boolean showTankCap;
+    public boolean animateWalk = false;
     public int ponderTankOffset = 0;
+    public FluidStack ponderFluidStack = new FluidStack(Fluids.LAVA, 0);
+
+    public BionicsTailPartEntity tank;
+    public BionicsTailPartEntity leg_l1;
+    public BionicsTailPartEntity leg_r1;
+    public BionicsTailPartEntity leg_l2;
+    public BionicsTailPartEntity leg_r2;
+    public BionicsTailPartEntity leg_l3;
+    public BionicsTailPartEntity leg_r3;
+    public final BionicsTailPartEntity[] allParts;
 
     public static final EntityDataAccessor<FluidStack> TANK_FLUID =
             SynchedEntityData.defineId(RepleteEntity.class, BionicsEntityDataSerializers.FLUID_STACK.get());
@@ -119,41 +120,63 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
     public final AnimationState sitPoseAnimationState = new AnimationState();
     public final AnimationState sitUpAnimationState = new AnimationState();
 
-    public RepleteEntity(EntityType<MultiPartRobot<?>> entityType, Level level) {
+    public RepleteEntity(EntityType entityType, Level level) {
         super(entityType, level);
-    }
-
-    @Override
-    protected RobotPartEntity[] createParts() {
-        this.tank = new RobotPartEntity(this, this, 2.2f, 5.2f, 0f, 2f, -0.9f, AllBlocks.FLUID_TANK.asItem(), false) {
+        this.tailHandler = new HorizontalSwingingTailHandler(this, 1, 1, 1, 1);
+        this.tank = new BionicsTailPartEntity(this, this, 2.2f, 5.2f) {
             @Override
             public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
                 RepleteEntity.buildTooltipComponent((RepleteEntity) getParent(), tooltip);
                 return true;
             }
+
+            @Override
+            public ItemStack getPickResult() {
+                return new ItemStack(AllBlocks.FLUID_TANK);
+            }
         };
-
-        this.leg_l1 = new GroundLevelSamplerPartEntity(this, this, 1, 1, 3f, 0f, -2f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg_l2 = new GroundLevelSamplerPartEntity(this, this, 1, 1, 3f, 1f, -2f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg_r1 = new GroundLevelSamplerPartEntity(this, this, 1, 1, -3f, 0f, -2f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg_r2 = new GroundLevelSamplerPartEntity(this, this, 1, 1, -3f, 1f, -2f, BionicsItems.REPLETE_BODY.asItem());
-
-        this.leg2_l1 = new GroundLevelSamplerPartEntity(this, this, 1, 1, 2f, 0f, 1f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg2_l2 = new GroundLevelSamplerPartEntity(this, this, 1, 1, 2f, 1f, 1f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg2_r1 = new GroundLevelSamplerPartEntity(this, this, 1, 1, -2f, 0f, 1f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg2_r2 = new GroundLevelSamplerPartEntity(this, this, 1, 1, -2f, 1f, 1f, BionicsItems.REPLETE_BODY.asItem());
-
-        this.leg3_l1 = new GroundLevelSamplerPartEntity(this, this, 1, 1, 33/16f, 0f, 40/16f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg3_l2 = new GroundLevelSamplerPartEntity(this, this, 1, 1, 33/16f, 1f, 40/16f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg3_r1 = new GroundLevelSamplerPartEntity(this, this, 1, 1, -33/16f, 0f, 40/16f, BionicsItems.REPLETE_BODY.asItem());
-        this.leg3_r2 = new GroundLevelSamplerPartEntity(this, this, 1, 1, -33/16f, 1f, 40/16f, BionicsItems.REPLETE_BODY.asItem());
-        return new RobotPartEntity[]{this.tank, this.leg_l1, this.leg_l2, this.leg_r1, this.leg_r2, this.leg2_l1, this.leg2_l2, this.leg2_r1, this.leg2_r2, this.leg3_l1, this.leg3_l2, this.leg3_r1, this.leg3_r2};
+        this.leg_l1 = new BionicsTailPartEntity(this, this, 0, 0) {
+            @Override
+            public boolean canBeCollidedWith() {
+                return false;
+            }
+        };
+        this.leg_r1 = new BionicsTailPartEntity(this, this, 0, 0) {
+            @Override
+            public boolean canBeCollidedWith() {
+                return false;
+            }
+        };
+        this.leg_l2 = new BionicsTailPartEntity(this, this, 0, 0) {
+            @Override
+            public boolean canBeCollidedWith() {
+                return false;
+            }
+        };
+        this.leg_r2 = new BionicsTailPartEntity(this, this, 0, 0) {
+            @Override
+            public boolean canBeCollidedWith() {
+                return false;
+            }
+        };
+        this.leg_l3 = new BionicsTailPartEntity(this, this, 0, 0) {
+            @Override
+            public boolean canBeCollidedWith() {
+                return false;
+            }
+        };
+        this.leg_r3 = new BionicsTailPartEntity(this, this, 0, 0) {
+            @Override
+            public boolean canBeCollidedWith() {
+                return false;
+            }
+        };
+        this.allParts = new BionicsTailPartEntity[] {tank, leg_l1, leg_r1, leg_l2, leg_r2, leg_l3, leg_r3};
+        this.setPathfindingMalus(PathType.LAVA, 0.0f);
     }
 
     @Override
     protected void registerGoals() {
-        this.lookControl = new SmoothSwimmingLookControl(this, 10);
-
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(2, new FollowOwnerGoal(this, 1.0d, 15, 7) {
             @Override
@@ -273,16 +296,18 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
 
         //absorb matching fluids
         if (!getSynchedFluid().isEmpty() && getSynchedFluid().getAmount() <= 159000) {
-            AABB aabb = this.getBoundingBox().inflate(0.2);
-            for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
-                BlockState blockstate = this.level().getBlockState(blockpos);
-                FluidState fluidState = blockstate.getFluidState();
-                Fluid fluid = fluidState.getType();
-                FluidStack fluidStack = new FluidStack(getSynchedFluid().getFluid(), 1000);
-                if (getSynchedFluid().getFluid() == fluid) {
-                    level().setBlock(blockpos, Blocks.AIR.defaultBlockState(), 11);
-                    FLUID_TANK.fill(fluidStack, IFluidHandler.FluidAction.EXECUTE);
-                    playSound(SoundEvents.BUCKET_FILL);
+            for (int i = 1; i < 7; i++) {
+                AABB aabb = allParts[i].getBoundingBox().inflate(1);
+                for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
+                    BlockState blockstate = this.level().getBlockState(blockpos);
+                    FluidState fluidState = blockstate.getFluidState();
+                    Fluid fluid = fluidState.getType();
+                    FluidStack fluidStack = new FluidStack(getSynchedFluid().getFluid(), 1000);
+                    if (getSynchedFluid().getFluid() == fluid) {
+                        level().setBlock(blockpos, Blocks.AIR.defaultBlockState(), 11);
+                        FLUID_TANK.fill(fluidStack, IFluidHandler.FluidAction.EXECUTE);
+                        playSound(SoundEvents.BUCKET_FILL);
+                    }
                 }
             }
         }
@@ -297,8 +322,9 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
 
     /* ANIMATIONS */
     private void setupAnimationStates() {
+        int i = animateWalk ? 80 : 60;
         if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = 60;
+            this.idleAnimationTimeout = i;
             this.idleAnimationState.start(this.tickCount);
         } else {
             --this.idleAnimationTimeout;
@@ -333,14 +359,15 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
         this.resetLastPoseChangeTick(Math.max(0L, lastPoseChangedTick - 52L - 1L));
     }
 
-
-
     @Override
     public void tick() {
         super.tick();
+        tailHandler.tailTick(getYRot(), getXRot());
+        tickMultipart();
 
-        if (getYOffs() != 1 && getYOffs() != 0) {
-            tank.offsetFromParent(0, 2 - getYOffs(), -0.9f);
+        Player player = level().getNearestPlayer(this, 100);
+        if (player != null) {
+            //player.displayClientMessage(Component.literal("" + (Math.pow((BionicsMathUtil.groundOffset(this, leg_l1, -1, 1) * 4.5), 2)) * Mth.PI / 180), true);
         }
 
         if (this.level().isClientSide()) {
@@ -359,6 +386,32 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
 
         if (countdown > 0) {
             countdown = countdown - 1;
+        }
+    }
+
+    //PARTS
+
+    public void tickMultipart() {
+        Vec3[] avector3d = new Vec3[this.allParts.length];
+        for (int j = 0; j < this.allParts.length; ++j) {
+            avector3d[j] = new Vec3(this.allParts[j].getX(), this.allParts[j].getY(), this.allParts[j].getZ());
+        }
+
+        this.tank.setToTransformation(new Vec3(0, 58/16f - getYOffs(), -14/16f), 0, tailHandler.yRot);
+        this.leg_l1.setToTransformation(new Vec3(2.2f, -0.5f, 2.5f), 0, tailHandler.yRot);
+        this.leg_r1.setToTransformation(new Vec3(-2.2f, -0.5f, 2.5f), 0, tailHandler.yRot);
+        this.leg_l2.setToTransformation(new Vec3(2.3f, -0.5f, 1), 0, tailHandler.yRot);
+        this.leg_r2.setToTransformation(new Vec3(-2.3f, -0.5f, 1), 0, tailHandler.yRot);
+        this.leg_l3.setToTransformation(new Vec3(3, -0.5f, -1.9f), 0, tailHandler.yRot);
+        this.leg_r3.setToTransformation(new Vec3(-3, -0.5f, -1.9f), 0, tailHandler.yRot);
+
+        for (int l = 0; l < this.allParts.length; ++l) {
+            this.allParts[l].xo = avector3d[l].x;
+            this.allParts[l].yo = avector3d[l].y;
+            this.allParts[l].zo = avector3d[l].z;
+            this.allParts[l].xOld = avector3d[l].x;
+            this.allParts[l].yOld = avector3d[l].y;
+            this.allParts[l].zOld = avector3d[l].z;
         }
     }
 
@@ -589,7 +642,7 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
 
     /*FLUID*/
 
-    private final FluidTank FLUID_TANK = createFluidTank();
+    public final FluidTank FLUID_TANK = createFluidTank();
     private FluidTank createFluidTank() {
         return new FluidTank(160000) {
             @Override
@@ -672,7 +725,7 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
         tooltip.add(Component.literal("    ")
                 .append(Component.translatable("entity.createbionics.tooltip.fuel")
                         .append(getFuel() == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite")
-                            .getString() : TimeUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
+                            .getString() : BionicsMathUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
 
         return super.containedFluidTooltip(tooltip, isPlayerSneaking, handler);
     }
@@ -690,7 +743,7 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
         tooltip.add(Component.literal("     ")
                 .append(Component.translatable("entity.createbionics.tooltip.fuel")
                         .append(entity.getFuel() == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite")
-                                .getString() : TimeUtil.ticksToMinutes(entity.getFuel())).setStyle(Style.EMPTY.withColor(entity.fuelColor(entity.getFuel())))));
+                                .getString() : BionicsMathUtil.ticksToMinutes(entity.getFuel())).setStyle(Style.EMPTY.withColor(entity.fuelColor(entity.getFuel())))));
 
         tooltip.add(Component.literal("    ")
                 .append(Component.translatable("create.gui.goggles.fluid_container")));
@@ -702,7 +755,6 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
                             .style(ChatFormatting.GOLD))
                     .style(ChatFormatting.GRAY)
                     .forGoggles(tooltip, 1);
-            return;
         } else {
             FluidStack fluidStack = entity.getSynchedFluid();
 
@@ -720,6 +772,16 @@ public class RepleteEntity extends MultiPartRobot<RobotPartEntity> implements Me
                             .style(ChatFormatting.DARK_GRAY))
                     .forGoggles(tooltip, 1);
         }
+    }
+
+    @Override
+    public PartEntity<?>[] getParts() {
+        return allParts;
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
     }
 
     @Override

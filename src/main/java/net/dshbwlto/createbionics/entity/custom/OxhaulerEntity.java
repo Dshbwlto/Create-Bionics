@@ -6,18 +6,19 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.foundation.sound.SoundScapes;
 import net.createmod.catnip.math.VecHelper;
-import net.dshbwlto.createbionics.Util.TimeUtil;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
+import net.dshbwlto.createbionics.compat.FarmersDelight;
+import net.dshbwlto.createbionics.compat.TRMT;
+import net.dshbwlto.createbionics.entity.api.AbstractRobot;
+import net.dshbwlto.createbionics.entity.api.part.BionicsPartEntity;
+import net.dshbwlto.createbionics.entity.api.part.BionicsTailPartEntity;
 import net.dshbwlto.createbionics.entity.client.RobotVariant;
-import net.dshbwlto.createbionics.entity.part.OxhaulerHarvesterPartEntity;
-import net.dshbwlto.createbionics.entity.part.OxhaulerPloughPartEntity;
-import net.dshbwlto.createbionics.entity.part.RobotPartEntity;
-import net.dshbwlto.createbionics.entity.api.MultiPartRobot;
-import net.dshbwlto.createbionics.entity.client.oxhauler.OxhaulerColor;
 import net.dshbwlto.createbionics.item.BionicsItems;
 import net.dshbwlto.createbionics.screen.custom.OxhaulerMenu;
 import net.dshbwlto.createbionics.sound.BionicsSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -31,6 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -42,23 +44,26 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements ContainerListener, HasCustomInventoryScreen, OwnableEntity, PlayerRideableJumping, Saddleable {
+public class OxhaulerEntity extends AbstractRobot implements ContainerListener, HasCustomInventoryScreen, OwnableEntity, PlayerRideableJumping, Saddleable {
     public final AnimationState idleAnimationState = new AnimationState();
     private int x0;
     public float y0;
@@ -66,75 +71,87 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
     protected boolean isJumping;
     protected float playerJumpPendingScale;
     protected boolean canGallop = true;
-
     public boolean showRear;
     public boolean showFront;
     public boolean showHead;
     public boolean showStand;
+    public boolean showFlagpole;
     public boolean isInPonderScene = false;
+    public boolean isInInventoryScreen = false;
     public boolean animateVisualWalk = false;
-
-    public RobotPartEntity harvester;
-    public OxhaulerPloughPartEntity plough;
 
     public final AnimationState idleAnimation1 = new AnimationState();
     public final AnimationState idleAnimation2 = new AnimationState();
     public final AnimationState idleAnimation3 = new AnimationState();
-    private int idleAnimationTimeout = 0;
-
-    private static final EntityDataAccessor<Integer> COLOR =
-            SynchedEntityData.defineId(OxhaulerEntity.class, EntityDataSerializers.INT);
+    public int idleAnimationTimeout = 0;
 
     protected SimpleContainer inventory;
 
-    public void setColor(Item item) {
-        /// Occam’s razor is a problem-solving principle that recommends searching for explanations
-        ///constructed with the smallest possible set of elements. It’s also known as the principle
-        ///of parsimony or the law of parsimony. Attributed to William of Occam, the 14th century
-        ///English philosopher, “Entities must not be multiplied beyond necessity”. This
-        ///philosophical razor advocates that when presented with competing hypotheses about the same
-        ///prediction, one should prefer the one that requires the fewest assumptions. And that
-        ///is not meant to be a way of choosing between hypotheses to make different predictions.
+    public BionicsTailPartEntity plough1;
+    public BionicsTailPartEntity plough2;
+    public BionicsTailPartEntity plough3;
+    public BionicsTailPartEntity harvester1;
+    public BionicsTailPartEntity harvester2;
+    public BionicsTailPartEntity harvester3;
+    public BionicsTailPartEntity drill1;
+    public BionicsTailPartEntity drill2;
+    public BionicsTailPartEntity drill3;
+    public BionicsPartEntity[] allParts;
 
-        if (item == Items.WHITE_DYE) {
-            entityData.set(COLOR, 0);
-        } else if (item == Items.LIGHT_GRAY_DYE) {
-            entityData.set(COLOR, 1);
-        } else if (item == Items.GRAY_DYE) {
-            entityData.set(COLOR, 2);
-        } else if (item == Items.BLACK_DYE) {
-            entityData.set(COLOR, 3);
-        } else if (item == Items.BROWN_DYE) {
-            entityData.set(COLOR, 4);
-        } else if (item == Items.RED_DYE) {
-            entityData.set(COLOR, 5);
-        } else if (item == Items.ORANGE_DYE) {
-            entityData.set(COLOR, 6);
-        } else if (item == Items.YELLOW_DYE) {
-            entityData.set(COLOR, 7);
-        } else if (item == Items.LIME_DYE) {
-            entityData.set(COLOR, 8);
-        } else if (item == Items.GREEN_DYE) {
-            entityData.set(COLOR, 9);
-        } else if (item == Items.CYAN_DYE) {
-            entityData.set(COLOR, 10);
-        } else if (item == Items.LIGHT_BLUE_DYE) {
-            entityData.set(COLOR, 11);
-        } else if (item == Items.BLUE_DYE) {
-            entityData.set(COLOR, 12);
-        } else if (item == Items.PURPLE_DYE) {
-            entityData.set(COLOR, 13);
-        } else if (item == Items.MAGENTA_DYE) {
-            entityData.set(COLOR, 14);
-        } else if (item == Items.PINK_DYE) {
-            entityData.set(COLOR, 15);
+    public int getColor() {
+        ItemStack itemStack = entityData.get(STACK);
+
+        if (itemStack.is(Items.WHITE_BANNER)) {
+            return 0;
+        } else if (itemStack.is(Items.LIGHT_GRAY_BANNER)) {
+            return 1;
+        } else if (itemStack.is(Items.GRAY_BANNER)) {
+            return 2;
+        } else if (itemStack.is(Items.BLACK_BANNER)) {
+            return 3;
+        } else if (itemStack.is(Items.BROWN_BANNER)) {
+            return 4;
+        } else if (itemStack.is(Items.RED_BANNER) || itemStack.is(Items.AIR)) {
+            return 5;
+        } else if (itemStack.is(Items.ORANGE_BANNER)) {
+            return 6;
+        } else if (itemStack.is(Items.YELLOW_BANNER)) {
+            return 7;
+        } else if (itemStack.is(Items.LIME_BANNER)) {
+            return 8;
+        } else if (itemStack.is(Items.GREEN_BANNER)) {
+            return 9;
+        } else if (itemStack.is(Items.CYAN_BANNER)) {
+            return 10;
+        } else if (itemStack.is(Items.LIGHT_BLUE_BANNER)) {
+            return 11;
+        } else if (itemStack.is(Items.BLUE_BANNER)) {
+            return 12;
+        } else if (itemStack.is(Items.PURPLE_BANNER)) {
+            return 13;
+        } else if (itemStack.is(Items.MAGENTA_BANNER)) {
+            return 14;
+        } else if (itemStack.is(Items.PINK_BANNER)) {
+            return 15;
         }
+        return 5;
+    }
+
+    public ItemStack getBannerStack() {
+        return entityData.get(STACK);
     }
 
     public static final EntityDataAccessor<Boolean> HARVESTER =
             SynchedEntityData.defineId(OxhaulerEntity.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> PLOUGH =
             SynchedEntityData.defineId(OxhaulerEntity.class, EntityDataSerializers.BOOLEAN);
+    public static final EntityDataAccessor<Boolean> DRILL =
+            SynchedEntityData.defineId(OxhaulerEntity.class, EntityDataSerializers.BOOLEAN);
+    public static final EntityDataAccessor<ItemStack> STACK =
+            SynchedEntityData.defineId(OxhaulerEntity.class, EntityDataSerializers.ITEM_STACK);
+    public void setBanner(ItemStack stack) {
+        entityData.set(STACK, stack);
+    }
 
     @Override
     public boolean isSaddleable() {
@@ -153,17 +170,113 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
 
     public int pageCount = 1;
 
-    public OxhaulerEntity(EntityType<MultiPartRobot<?>> entityType, Level level) {
+    public OxhaulerEntity(EntityType entityType, Level level) {
         super(entityType, level);
         this.createInventory();
-    }
+        this.plough1 = new BionicsTailPartEntity(this, this, 1.2f, 1.2f) {
 
-    @Override
-    protected RobotPartEntity[] createParts() {
-        this.harvester = new OxhaulerHarvesterPartEntity(this, this, 3f, 1f, 0f, -0.5f, 3f, AllBlocks.MECHANICAL_HARVESTER.asItem(), false);
-        this.plough = new OxhaulerPloughPartEntity(this, this, 3f, 1f, 0f, -0.5f, -3f, AllBlocks.MECHANICAL_PLOUGH.asItem(), false);
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
 
-        return new RobotPartEntity[] {this.harvester, this.plough};
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+        this.plough2 = new BionicsTailPartEntity(this, this, 1.2f, 1.2f) {
+
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
+
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+        this.plough3 = new BionicsTailPartEntity(this, this, 1.2f, 1.2f) {
+
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
+
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+        this.harvester1 = new BionicsTailPartEntity(this, this, 1.2f, 1.2f) {
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
+
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+        this.harvester2 = new BionicsTailPartEntity(this, this, 1.2f, 1.2f) {
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
+
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+        this.harvester3 = new BionicsTailPartEntity(this, this, 1.2f, 1.2f) {
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
+
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+        this.drill1 = new BionicsTailPartEntity(this, this, 1.2f, 3.2f) {
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
+
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+        this.drill2 = new BionicsTailPartEntity(this, this, 1.2f, 3.2f) {
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
+
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+        this.drill3 = new BionicsTailPartEntity(this, this, 1.2f, 3.2f) {
+            @Override
+            public InteractionResult interact(Player player, InteractionHand hand) {
+                return InteractionResult.PASS;
+            }
+
+            @Override
+            public boolean hurt(DamageSource source, float amount) {
+                return false;
+            }
+        };
+
+        this.allParts = new BionicsPartEntity[] {plough1, plough2, plough3, harvester1, harvester2, harvester3, drill1, drill2, drill3};
     }
 
     @Override
@@ -180,8 +293,23 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
     protected void registerGoals() {
     }
 
+    @Override
+    public @Nullable ItemStack getPickResult() {
+        return new ItemStack(BionicsItems.OXHAULER_MIDDLE.get());
+    }
+
     public Item healItem() {
         return AllItems.BRASS_INGOT.get();
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public @Nullable PartEntity<?>[] getParts() {
+        return allParts;
     }
 
     @Override
@@ -226,6 +354,9 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
         }
         if (isHarvester()) {
             spawnAtLocation(AllBlocks.MECHANICAL_HARVESTER);
+        }
+        if (isDrill()) {
+            spawnAtLocation(AllBlocks.MECHANICAL_DRILL);
         }
         if (getVariant() != RobotVariant.BRASS) {
             dropIngot();
@@ -284,21 +415,61 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
     public void tick() {
         super.tick();
         this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, this.getYRot(), 4);
+        tickMultipart();
 
+        if (this.isPlough() && !isInPonderScene) {
+            for (int i = 0; i < 3; i++) {
+                AABB aabb = allParts[i].getBoundingBox().inflate(0.2);
+                for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
+                    BlockState blockstate = this.level().getBlockState(blockpos);
+                    Block block = blockstate.getBlock();
+                    if (block.equals(Blocks.DIRT) || block.equals(Blocks.GRASS_BLOCK) || block.equals(Blocks.DIRT_PATH) || block.equals(Blocks.COARSE_DIRT) || block.equals(Blocks.PODZOL) || block.equals(Blocks.MYCELIUM)
+                            || (TRMT.isLoaded() && (blockstate.is(TRMT.eroded_grass_block()) || blockstate.is(TRMT.eroded_dirt()) || blockstate.is(TRMT.eroded_coarse_dirt())))) {
+                        level().setBlock(blockpos, Blocks.FARMLAND.defaultBlockState(), 11);
+                        playSound(SoundEvents.HOE_TILL);
+                    }
+                    if (FarmersDelight.isLoaded() && blockstate.is(FarmersDelight.richSoil())) {
+                        level().setBlock(blockpos, FarmersDelight.richSoilFarmland().defaultBlockState(), 11);
+                        playSound(SoundEvents.HOE_TILL);
+                    }
+                }
+            }
+        }
+
+        if (isHarvester() && !isInPonderScene) {
+            for (int i = 3; i < 6; i++) {
+                boolean flag = false;
+                AABB aabb = allParts[i].getBoundingBox().inflate(0.2);
+                for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ),
+                        Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
+                    BlockState blockstate = this.level().getBlockState(blockpos);
+                    Block block = blockstate.getBlock();
+                    if (block instanceof CropBlock && ((CropBlock) block).isMaxAge(blockstate)) {
+                        flag = this.level().destroyBlock(blockpos, true, this) || flag;
+                        flag = this.level().setBlock(blockpos, block.defaultBlockState(), 1) || flag;
+
+                    }
+                }
+            }
+        }
+        if (isDrill() && !isInPonderScene) {
+            for (int i = 5; i < 8; i++) {
+                boolean flag = false;
+                AABB aabb = allParts[i].getBoundingBox();
+                for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ),
+                        Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
+                    BlockState blockstate = this.level().getBlockState(blockpos);
+                    Block block = blockstate.getBlock();
+                    if (!blockstate.is(BlockTags.FEATURES_CANNOT_REPLACE)) {
+                        flag = this.level().destroyBlock(blockpos, true, this) || flag;
+                    }
+                }
+            }
+        }
         if (isInWater() && isFueled()) {
             setFuel(0);
             playSound(SoundEvents.FIRE_EXTINGUISH);
             ejectPassengers();
-        }
-        if (!isPlough()) {
-            this.plough.setDimensions(0, 0);
-        } else {
-            this.plough.setDimensions(3, 1);
-        }
-        if (!isHarvester()) {
-            this.harvester.setDimensions(0, 0);
-        } else {
-            this.harvester.setDimensions(3, 1);
         }
         if (isFueled()) {
             playSoundScape(2, 3);
@@ -319,6 +490,49 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
 
         if (this.level().isClientSide()) {
             this.setupAnimationStates();
+        }
+    }
+
+    public void tickMultipart() {
+        Vec3[] avector3d = new Vec3[this.allParts.length];
+        for (int j = 0; j < this.allParts.length; ++j) {
+            avector3d[j] = new Vec3(this.allParts[j].getX(), this.allParts[j].getY(), this.allParts[j].getZ());
+        }
+
+        if (isPlough()) {
+            this.plough1.setToTransformation(new Vec3(-1, -0.9, -3.7f), 0, yBodyRot);
+            this.plough2.setToTransformation(new Vec3(0, -0.9, -3.7f), 0, yBodyRot);
+            this.plough3.setToTransformation(new Vec3(1, -0.9, -3.7f), 0, yBodyRot);
+        } else {
+            this.plough1.setPos(new Vec3(0, -70, 0));
+            this.plough2.setPos(new Vec3(0, -70, 0));
+            this.plough3.setPos(new Vec3(0, -70, 0));
+        }
+        if (isHarvester()) {
+            this.harvester1.setToTransformation(new Vec3(-1, -0.9, 3.7f), 0, yBodyRot);
+            this.harvester2.setToTransformation(new Vec3(0, -0.9, 3.7f), 0, yBodyRot);
+            this.harvester3.setToTransformation(new Vec3(1, -0.9, 3.7f), 0, yBodyRot);
+        } else {
+            this.harvester1.setPos(new Vec3(0, -70, 0));
+            this.harvester2.setPos(new Vec3(0, -70, 0));
+            this.harvester3.setPos(new Vec3(0, -70, 0));
+        }
+        if (isDrill()) {
+            this.drill1.setToTransformation(new Vec3(-1, 0.7f, 3.7f), 0, yBodyRot);
+            this.drill2.setToTransformation(new Vec3(0, 0.7f, 3.7f), 0, yBodyRot);
+            this.drill3.setToTransformation(new Vec3(1, 0.7f, 3.7f), 0, yBodyRot);
+        } else {
+            this.drill1.setPos(new Vec3(0, -70, 0));
+            this.drill2.setPos(new Vec3(0, -70, 0));
+            this.drill3.setPos(new Vec3(0, -70, 0));
+        }
+        for (int l = 0; l < this.allParts.length; ++l) {
+            this.allParts[l].xo = avector3d[l].x;
+            this.allParts[l].yo = avector3d[l].y;
+            this.allParts[l].zo = avector3d[l].z;
+            this.allParts[l].xOld = avector3d[l].x;
+            this.allParts[l].yOld = avector3d[l].y;
+            this.allParts[l].zOld = avector3d[l].z;
         }
     }
 
@@ -358,19 +572,26 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
             playSound(AllSoundEvents.BLAZE_MUNCH.getMainEvent());
             spawnFireParticles(true, 3);
             return InteractionResult.SUCCESS;
-        } else if (itemStack.is(AllBlocks.MECHANICAL_HARVESTER.asItem()) && !isPlough() && !isHarvester()) {
+        } else if (itemStack.is(AllBlocks.MECHANICAL_HARVESTER.asItem()) && !isPlough() && !isHarvester() && !isDrill()) {
             if (this.level().isClientSide) {
                 return InteractionResult.CONSUME;
             }
             itemStack.shrink(1);
             this.entityData.set(HARVESTER, true);
             return InteractionResult.SUCCESS;
-        } else if (itemStack.is(AllBlocks.MECHANICAL_PLOUGH.asItem()) && !isPlough() && !isHarvester()) {
+        } else if (itemStack.is(AllBlocks.MECHANICAL_PLOUGH.asItem()) && !isPlough() && !isHarvester() && !isDrill()) {
             if (this.level().isClientSide) {
                 return InteractionResult.CONSUME;
             }
             itemStack.shrink(1);
             this.entityData.set(PLOUGH, true);
+            return InteractionResult.SUCCESS;
+        } else if (itemStack.is(AllBlocks.MECHANICAL_DRILL.asItem()) && !isPlough() && !isHarvester() && !isDrill()) {
+            if (this.level().isClientSide) {
+                return InteractionResult.CONSUME;
+            }
+            itemStack.shrink(1);
+            this.entityData.set(DRILL, true);
             return InteractionResult.SUCCESS;
         } else if ((itemStack.is(BionicsItems.ROBOT_BUILDER) || itemStack.is(getPart())) && getAssembly() < 3) {
             setAssembly(getAssembly() + 1);
@@ -389,6 +610,9 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
             } else if (isHarvester()) {
                 entityData.set(HARVESTER, false);
                 spawnAtLocation(new ItemStack(AllBlocks.MECHANICAL_HARVESTER));
+            } else if (isDrill()) {
+                entityData.set(DRILL, false);
+                spawnAtLocation(new ItemStack(AllBlocks.MECHANICAL_DRILL));
             } else if (getVariant() != RobotVariant.BRASS){
                 dropIngot();
                 setVariant(RobotVariant.BRASS);
@@ -407,9 +631,6 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
                     }
                 }
             }
-        } else if (itemStack.is(Tags.Items.DYES)) {
-            setColor(itemStack.getItem());
-            itemStack.shrink(1);
         } else if (itemStack.is(healItem()) && player.isShiftKeyDown() && getHealth() < getMaxHealth()) {
             setHealth(getHealth() + 8);
             playSound(SoundEvents.SMITHING_TABLE_USE);
@@ -430,6 +651,9 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
                 itemStack.shrink(1);
             }
         } else if (isFueled()) {
+            if (altKeyDown) {
+                setVariant(RobotVariant.COPPER);
+            }
             if (player.isShiftKeyDown()){
                 openCustomInventoryScreen(player);
             } else if (getAssembly() == 3) {
@@ -444,22 +668,22 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(COLOR, 5);
         builder.define(HARVESTER, false);
         builder.define(PLOUGH, false);
+        builder.define(DRILL, false);
         builder.define(VARIANT, 0);
+        builder.define(STACK, ItemStack.EMPTY);
     }
-
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("Color", this.getTypeColor());
         compound.putBoolean("Harvester", isHarvester());
         compound.putBoolean("Plough", isPlough());
+        compound.putBoolean("Drill", isDrill());
 
         ListTag listtag = new ListTag();
-        for (int x = 0; x <= 200; x++) {
+        for (int x = 0; x <= 201; x++) {
             ItemStack itemstack = this.inventory.getItem(x);
             if (!itemstack.isEmpty()) {
                 CompoundTag compoundtag = new CompoundTag();
@@ -474,9 +698,9 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.entityData.set(COLOR, compound.getInt("Color"));
         this.entityData.set(HARVESTER, compound.getBoolean("Harvester"));
         this.entityData.set(PLOUGH, compound.getBoolean("Plough"));
+        this.entityData.set(DRILL, compound.getBoolean("Drill"));
 
         this.createInventory();
         ListTag listtag = compound.getList("Items", 10);
@@ -534,32 +758,33 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
     public int getTypeVariant() {
         return this.entityData.get(VARIANT);
     }
-    public int getTypeColor() {
-        return this.entityData.get(COLOR);
-    }
 
     public RobotVariant getVariant() {
         return RobotVariant.byId(this.getTypeVariant() & 255);
     }
 
-    public OxhaulerColor getColor() {
-        return OxhaulerColor.byId(this.getTypeColor() & 255);
-    }
-
     public void setVariant(RobotVariant variant) {
         this.entityData.set(VARIANT, variant.getId() & 255);
-    }
-    public void setColor(OxhaulerColor color) {
-        this.entityData.set(COLOR, color.getId() & 255);
     }
 
     public boolean isHarvester() {
         return this.entityData.get(HARVESTER);
     }
+    public void setHarvester(boolean harvester) {
+        entityData.set(HARVESTER, harvester);
+    }
     public boolean isPlough() {
         return this.entityData.get(PLOUGH);
     }
-
+    public void setPlough(boolean plough) {
+        entityData.set(PLOUGH, plough);
+    }
+    public boolean isDrill() {
+        return this.entityData.get(DRILL);
+    }
+    public void setDrill(boolean drill) {
+        entityData.set(DRILL, drill);
+    }
     public void spawnParticleBurst(boolean soulFlame) {
         Vec3 c = VecHelper.getCenterOf(getOnPos());
         RandomSource r = level().random;
@@ -591,6 +816,11 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
 
     @Override
     public void containerChanged(Container container) {
+        if (container.getItem(199).is(ItemTags.BANNERS)) {
+            entityData.set(STACK, container.getItem(199));
+        } else {
+            entityData.set(STACK, new ItemStack(Items.AIR));
+        }
     }
 
     @Override
@@ -610,11 +840,11 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
 
     protected void createInventory() {
         SimpleContainer simplecontainer = this.inventory;
-        this.inventory = new SimpleContainer(200);
+        this.inventory = new SimpleContainer(201);
         if (simplecontainer != null) {
             simplecontainer.removeListener(this);
 
-            for (int j = 0; j < 200; j++) {
+            for (int j = 0; j < 201; j++) {
                 ItemStack itemstack = simplecontainer.getItem(j);
                 if (!itemstack.isEmpty()) {
                     this.inventory.setItem(j, itemstack.copy());
@@ -711,7 +941,8 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
     }
 
     protected float getRiddenSpeed(Player player) {
-        return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        float f = isDrill() ? 0.35f : 1;
+        return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) * f;
     }
 
     protected void executeRidersJump(float playerJumpPendingScale, Vec3 travelVector) {
@@ -835,7 +1066,7 @@ public class OxhaulerEntity extends MultiPartRobot<RobotPartEntity> implements C
         tooltip.add(Component.literal("     ")
                 .append(Component.translatable("entity.createbionics.tooltip.fuel")
                         .append(getFuel() == 24001 ? Component.translatable("entity.createbionics.tooltip.infinite")
-                                .getString() : TimeUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
+                                .getString() : BionicsMathUtil.ticksToMinutes(getFuel())).setStyle(Style.EMPTY.withColor(fuelColor(getFuel())))));
         return true;
     }
 }

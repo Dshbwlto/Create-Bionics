@@ -8,7 +8,9 @@ import net.dshbwlto.createbionics.entity.client.BionicsModelLayers;
 import net.dshbwlto.createbionics.entity.client.anole.AnoleModel;
 import net.dshbwlto.createbionics.entity.client.matchbox.MatchboxModel;
 import net.dshbwlto.createbionics.entity.client.organ.OrganModel;
+import net.dshbwlto.createbionics.entity.client.oxhauler.OxhaulerColorLayer;
 import net.dshbwlto.createbionics.entity.client.oxhauler.OxhaulerModel;
+import net.dshbwlto.createbionics.entity.client.oxhauler.OxhaulerRenderer;
 import net.dshbwlto.createbionics.entity.client.replete.RepleteModel;
 import net.dshbwlto.createbionics.entity.client.seeker.SeekerModel;
 import net.dshbwlto.createbionics.entity.custom.*;
@@ -37,6 +39,7 @@ public class BionicsEventBusEvents {
         event.registerLayerDefinition(BionicsModelLayers.OXHAULER, OxhaulerModel::createBodyLayer);
         event.registerLayerDefinition(BionicsModelLayers.OXHAULER_GLOW, OxhaulerModel::createBodyLayer);
         event.registerLayerDefinition(BionicsModelLayers.OXHAULER_COLOR, OxhaulerModel::createBodyLayer);
+        event.registerLayerDefinition(BionicsModelLayers.OXHAULER_BANNER, OxhaulerRenderer::createBodyLayer);
 
         event.registerLayerDefinition(BionicsModelLayers.REPLETE, RepleteModel::createBodyLayer);
         event.registerLayerDefinition(BionicsModelLayers.REPLETE_GLOW, RepleteModel::createBodyLayer);

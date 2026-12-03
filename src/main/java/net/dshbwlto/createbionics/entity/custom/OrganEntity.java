@@ -3,20 +3,17 @@ package net.dshbwlto.createbionics.entity.custom;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
-import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.Create;
-import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import net.dshbwlto.createbionics.CreateBionics;
-import net.dshbwlto.createbionics.entity.api.MultiPartRobot;
+import net.dshbwlto.createbionics.entity.api.AbstractRobot;
 import net.dshbwlto.createbionics.entity.api.music.MusicHandler;
+import net.dshbwlto.createbionics.entity.api.part.BionicsPartEntity;
+import net.dshbwlto.createbionics.entity.api.part.BionicsTailPartEntity;
+import net.dshbwlto.createbionics.entity.api.tail.AbstractTailHandler;
+import net.dshbwlto.createbionics.entity.api.tail.HorizontalSwingingTailHandler;
 import net.dshbwlto.createbionics.entity.client.RobotVariant;
-import net.dshbwlto.createbionics.entity.part.GroundLevelSamplerPartEntity;
-import net.dshbwlto.createbionics.entity.part.RobotPartEntity;
 import net.dshbwlto.createbionics.entity.client.organ.layers.OrganGlow;
 import net.dshbwlto.createbionics.item.BionicsItems;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -24,7 +21,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,16 +34,12 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
@@ -55,7 +47,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
+public class OrganEntity extends AbstractRobot {
     public final AnimationState idleAnimationState = new AnimationState();
     private int idleAnimationTimeout = 0;
     private boolean isInIdlePose() {
@@ -70,20 +62,7 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
     public boolean inbetween;
     public PartPose headRot = PartPose.ZERO;
     public int headTurnIndex = 0;
-
-    public RobotPartEntity chest;
-    public RobotPartEntity neck;
-    public RobotPartEntity head;
-    public RobotPartEntity tail1a;
-    public RobotPartEntity tail1b;
-    public RobotPartEntity tail2a;
-    public RobotPartEntity tail2b;
-    public RobotPartEntity tail2c;
-
-    public GroundLevelSamplerPartEntity leg_l1;
-    public GroundLevelSamplerPartEntity leg_r1;
-    public GroundLevelSamplerPartEntity leg_l2;
-    public GroundLevelSamplerPartEntity leg_r2;
+    public AbstractTailHandler tailHandler;
 
     public final AnimationState sitDownAnimationState = new AnimationState();
     public final AnimationState sitPoseAnimationState = new AnimationState();
@@ -93,33 +72,18 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
     public final AnimationState shakeAnimationState = new AnimationState();
     public final AnimationState yawnAnimationState = new AnimationState();
 
-    public MusicHandler musicHandler = new MusicHandler();
+    public BionicsPartEntity target;
+
+    public BionicsPartEntity[] allParts;
 
     public static final EntityDataAccessor<Integer> GLOW_COLOR =
             SynchedEntityData.defineId(OrganEntity.class, EntityDataSerializers.INT);
 
-    public OrganEntity(EntityType<MultiPartRobot<?>> entityType, Level level) {
+    public OrganEntity(EntityType entityType, Level level) {
         super(entityType, level);
-    }
-
-    @Override
-    protected RobotPartEntity[] createParts() {
-        this.chest = new RobotPartEntity(this, this, 3f, 3f, 0f, 3f, 3.5f, BionicsItems.ORGAN_CHEST.get(), false);
-        this.neck = new RobotPartEntity(this, chest, 2.5f, 2.5f, 0f, 3.3f, 6.7f, BionicsItems.ORGAN_NECK.get(), false);
-        this.head = new RobotPartEntity(this, neck, 2.5f, 2f, 0f, 3f, 9.8f, BionicsItems.ORGAN_HEAD.get(), false);
-
-        this.tail1a = new RobotPartEntity(this, this, 2.5f, 2.5f, 0f, 3.8f, -3.2f, BionicsItems.ORGAN_TAIL_BASE.get(), false);
-        this.tail1b = new RobotPartEntity(this, tail1a, 2.5f, 2.5f, 0f, 3.6f, -5.7f, BionicsItems.ORGAN_TAIL_BASE.get(), false);
-        this.tail2a = new RobotPartEntity(this, tail1b, 2f, 2f, 0f, 3.9f, -7.9f, BionicsItems.ORGAN_TAIL_END.get(), false);
-        this.tail2b = new RobotPartEntity(this, tail2a, 2f, 2f, 0f, 4f, -9.9f, BionicsItems.ORGAN_TAIL_END.get(), false);
-        this.tail2c = new RobotPartEntity(this, tail2b, 2f, 2f, 0f, 4.1f, -11.9f, BionicsItems.ORGAN_TAIL_END.get(), false);
-
-        this.leg_l1 = new GroundLevelSamplerPartEntity(this, this, 1, 1, 2, 0, 0, getPickResult().getItem());
-        this.leg_r1 = new GroundLevelSamplerPartEntity(this, this, 1, 1, -2, 0, 0, getPickResult().getItem());
-        this.leg_l2 = new GroundLevelSamplerPartEntity(this, this, 1, 1, 2, 1, 0, getPickResult().getItem());
-        this.leg_r2 = new GroundLevelSamplerPartEntity(this, this, 1, 1, -2, 1, 0, getPickResult().getItem());
-
-        return new RobotPartEntity[] {this.chest, this.neck, this.head, this.tail1a, this.tail1b, this.tail2a, this.tail2b, this.tail2c, this.leg_l1, this.leg_r1, this.leg_l2, this.leg_r2};
+        this.tailHandler = new HorizontalSwingingTailHandler(this, 2, 0.1f, 1, 1);
+        this.target = new BionicsTailPartEntity(this, this, 1, 1);
+        this.allParts = new BionicsPartEntity[] {target};
     }
 
     public int blinkCountdown = 0;
@@ -131,8 +95,6 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
 
     @Override
     public void registerGoals() {
-        this.lookControl = new SmoothSwimmingLookControl(this, 1);
-
         this.goalSelector.addGoal(0, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(3, new FollowOwnerGoal(this, 1d, 15, 10) {
@@ -182,6 +144,15 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
         return BionicsItems.ORGAN_MIDDLE.asStack();
     }
 
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public @Nullable PartEntity<?>[] getParts() {
+        return allParts;
+    }
 
     /* ANIMATIONS */
 
@@ -225,6 +196,8 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
     @Override
     public void tick() {
         super.tick();
+        this.tailHandler.tailTick(getYRot(), getXRot());
+        tickMultipart();
         Player player = level().getNearestPlayer(this, 100);
 
         if (player != null && !CreateBionics.isDevUsername(player.getName().getString())) {
@@ -245,27 +218,6 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
             }
         }
 
-        setFuel(1);
-        this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, this.getYRot(), 2);
-        if (getAssembly() < 7) {
-            tail1a.setDimensions(0, 0);
-            tail1b.setDimensions(0, 0);
-        }
-        if (getAssembly() < 8) {
-            tail2a.setDimensions(0, 0);
-            tail2b.setDimensions(0, 0);
-            tail2c.setDimensions(0, 0);
-        }
-        if (getAssembly() < 9) {
-            chest.setDimensions(0, 0);
-        }
-        if (getAssembly() < 10) {
-            neck.setDimensions(0, 0);
-        }
-        if (getAssembly() < 11) {
-            head.setDimensions(0, 0);
-        }
-
         idlePoseTimeout = idlePoseTimeout - 1;
 
         if (this.level().isClientSide()) {
@@ -273,16 +225,6 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
         }
 
         playSoundScape(5, 5);
-
-        this.chest.offsetFromParent(0f + headTurnXOffset(0.5f), 3f - this.serverYOffs, 3.5f - headTurnZOffset(0.3f));
-        this.neck.offsetFromParent(0f + headTurnXOffset(2f), 3.3f - (this.serverYOffs * 0.8), 6.7f - headTurnZOffset(0.8f));
-        this.head.offsetFromParent(0f + headTurnXOffset(4), 3f - (this.serverYOffs * 0.5), 9.8f - headTurnZOffset(1));
-
-        this.tail1a.offsetFromParent(0f, 3.8f - this.serverYOffs, -3.2f);
-        this.tail1b.offsetFromParent(0f + headTurnXOffset(1f), 3.6f - this.serverYOffs, -5.7f);
-        this.tail2a.offsetFromParent(0f + headTurnXOffset(2), 3.9f - this.serverYOffs, -7.9f);
-        this.tail2b.offsetFromParent(0f + headTurnXOffset(3f), 4f - this.serverYOffs, -9.9f);
-        this.tail2c.offsetFromParent(0f + headTurnXOffset(4), 4.1f - this.serverYOffs, -11.9f);
 
         /* BLINKING */
 
@@ -309,10 +251,35 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
             }
         }
 
+
+
         /* sound */
 
         //CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.tickAudio(1, isSitting()));
     }
+
+    public void tickMultipart() {
+        Vec3[] avector3d = new Vec3[this.allParts.length];
+        for (int j = 0; j < this.allParts.length; ++j) {
+            avector3d[j] = new Vec3(this.allParts[j].getX(), this.allParts[j].getY(), this.allParts[j].getZ());
+        }
+
+        if (navigation.isInProgress()) {
+            this.target.setPos(navigation.getTargetPos().getCenter() == null ? navigation.getTargetPos().getCenter() : position());
+        } else {
+            this.target.setPos(position());
+        }
+
+        for (int l = 0; l < this.allParts.length; ++l) {
+            this.allParts[l].xo = avector3d[l].x;
+            this.allParts[l].yo = avector3d[l].y;
+            this.allParts[l].zo = avector3d[l].z;
+            this.allParts[l].xOld = avector3d[l].x;
+            this.allParts[l].yOld = avector3d[l].y;
+            this.allParts[l].zOld = avector3d[l].z;
+        }
+    }
+
 
     public String debugString() {
         Player player = level().getNearestPlayer(this, 100);
@@ -417,24 +384,6 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
                     player.displayClientMessage(Component.literal(" "), true);
                 }
             }
-            if (getAssembly() == 7) {
-                this.tail1a.setDimensions(2.5f, 2.5f);
-                this.tail1b.setDimensions(2.5f, 2.5f);
-            }
-            if (getAssembly() == 8) {
-                this.tail2a.setDimensions(2, 2);
-                this.tail2b.setDimensions(2, 2);
-                this.tail2c.setDimensions(2, 2);
-            }
-            if (getAssembly() == 9) {
-                this.chest.setDimensions(3, 3);
-            }
-            if (getAssembly() == 10) {
-                this.neck.setDimensions(2.5f, 2.5f);
-            }
-            if (getAssembly() == 11) {
-                this.head.setDimensions(2.5f, 2.5f);
-            }
             return InteractionResult.SUCCESS;
         } else if (itemStack.is(AllBlocks.RAILWAY_CASING.asItem())) {
             itemStack.shrink(1);
@@ -450,24 +399,6 @@ public class OrganEntity extends MultiPartRobot<RobotPartEntity> {
                         playSound(SoundEvents.NETHERITE_BLOCK_PLACE);
                     } else {
                         playSound(SoundEvents.NETHERITE_BLOCK_PLACE, 1, (float) getAssembly() / 50);
-                    }
-                    if (getAssembly() == 6) {
-                        tail1a.setDimensions(0, 0);
-                        tail1b.setDimensions(0, 0);
-                    }
-                    if (getAssembly() == 7) {
-                        tail2a.setDimensions(0, 0);
-                        tail2b.setDimensions(0, 0);
-                        tail2c.setDimensions(0, 0);
-                    }
-                    if (getAssembly() == 8) {
-                        chest.setDimensions(0, 0);
-                    }
-                    if (getAssembly() == 9) {
-                        neck.setDimensions(0, 0);
-                    }
-                    if (getAssembly() == 10) {
-                        head.setDimensions(0, 0);
                     }
                 } else {
                     spawnAtLocation(new ItemStack(BionicsItems.ORGAN_MIDDLE.get()));

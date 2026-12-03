@@ -47,6 +47,8 @@ public class MatchboxRenderer extends MobRenderer<MatchboxEntity, MatchboxModel<
 
     @Override
     public void render(MatchboxEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        if (!entity.invisible) {
+            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        }
     }
 }

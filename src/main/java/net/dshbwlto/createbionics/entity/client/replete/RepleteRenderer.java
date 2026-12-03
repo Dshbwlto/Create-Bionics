@@ -37,16 +37,6 @@ public class RepleteRenderer extends MobRenderer {
     public void render(LivingEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         RepleteEntity replete = (RepleteEntity) entity;
-        FluidStack fluidStack = replete.getSynchedFluid();
-
-        PartialModel arrow = (PartialModel.of(CreateBionics.asResource("item/debug_cube")));
-        /*
-        CachedBuffers.partial(arrow, entity.getBlockStateOn())
-                .translate(-entity.getX(), -entity.getY(), -entity.getZ())
-                .translate(entity.getBlockX(), entity.getBlockY(), entity.getBlockZ())
-                .light(1000)
-                .renderInto(poseStack, buffer.getBuffer(RenderType.cutout()));
-         */
 
         if (!replete.isSitting()) {
             if (replete.getYOffs() > 0) {
@@ -58,26 +48,35 @@ public class RepleteRenderer extends MobRenderer {
             }
         }
 
-        if (fluidStack.isEmpty())
-            return;
         if (replete.getHealth() == 0) {
             return;
         }
 
-        float height = (fluidStack.getAmount() / 160000f) * -4.5f;
-
-        if (AnimationTickHolder.getTicks() == 20 && replete.isSitting()) {
-            replete.setYOffs(1);
+        if (!replete.isInPonderScene) {
+            FluidStack fluidStack = replete.getSynchedFluid();
+            if (fluidStack.isEmpty())
+                return;
+            float height = (fluidStack.getAmount() / 160000f) * -4.5f;
+            replete.fluidHeight = Mth.approach(replete.fluidHeight, height, 0.01f);
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(-replete.tailHandler.yRot));
+            poseStack.translate(0, 38 / 16f - replete.fluidHeight - replete.getYOffs(), -7 / 8f);
+            NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, -15 / 16f, height, -15 / 16f, 15 / 16f, 0, 15 / 16f, buffer,
+                    poseStack, packedLight, false, true);
+            poseStack.popPose();
+        } else {
+            FluidStack fluidStack = replete.ponderFluidStack;
+            if (fluidStack.isEmpty())
+                return;
+            float height = (fluidStack.getAmount() / 160000f) * -4.5f;
+            replete.fluidHeight = Mth.lerp(0.1f, replete.fluidHeight, height);
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(-replete.tailHandler.yRot));
+            poseStack.translate(14/16f, 38 / 16f - replete.fluidHeight - replete.getYOffs(), 0);
+            NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, -15 / 16f, replete.fluidHeight, -15 / 16f, 15 / 16f, 0, 15 / 16f, buffer,
+                    poseStack, packedLight, false, true);
+            poseStack.popPose();
         }
-
-        replete.fluidHeight = Mth.approach(replete.fluidHeight, height, 0.01f);
-
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YN.rotation(replete.getPreciseBodyRotation(partialTicks) * (Mth.PI / 180)));
-        poseStack.translate(0, 38/16f - replete.fluidHeight - replete.getYOffs(), -7/8f);
-        NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, -15/16f, height, -15/16f, 15/16f, 0, 15/16f, buffer,
-                poseStack, packedLight, false, true);
-        poseStack.popPose();
     }
 
     @Override

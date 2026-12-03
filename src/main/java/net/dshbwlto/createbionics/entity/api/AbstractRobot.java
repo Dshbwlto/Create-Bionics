@@ -7,6 +7,7 @@ import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
 import com.simibubi.create.foundation.sound.SoundScapes;
+import net.dshbwlto.createbionics.entity.custom.OrganEntity;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -24,13 +25,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
 public class AbstractRobot extends TamableAnimal implements IHaveGoggleInformation, IHaveHoveringInformation {
 
-    public List<Component> tooltipComponent = new ArrayList<Component>();
+    public boolean altKeyDown = false;
 
     public int variantColor(int variant) {
         return variant == 0 ? 11184810
@@ -51,6 +53,11 @@ public class AbstractRobot extends TamableAnimal implements IHaveGoggleInformati
     }
     public AbstractRobot(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
     }
 
     public static final EntityDataAccessor<Integer> VARIANT =
@@ -126,7 +133,7 @@ public class AbstractRobot extends TamableAnimal implements IHaveGoggleInformati
     }
 
     public void updateCommand(Player player) {
-        if (isFueled()) {
+        if (isFueled() || this instanceof OrganEntity) {
             this.setCommand(this.getCommand() + 1);
             if (this.getCommand() > 2) {
                 this.setCommand(0);

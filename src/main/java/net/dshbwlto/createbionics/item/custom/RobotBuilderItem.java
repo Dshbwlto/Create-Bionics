@@ -20,4 +20,5 @@ public class RobotBuilderItem extends Item {
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {
         consumer.accept(SimpleCustomRenderer.create(this, new RobotBuilderItemRenderer()));
     }
+
 }

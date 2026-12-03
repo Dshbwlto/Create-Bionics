@@ -8,6 +8,7 @@ import net.dshbwlto.createbionics.screen.BionicsMenuTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,7 +47,7 @@ public class OxhaulerMenu extends RecipeBookMenu {
         List<OxhaulerEntity> turtles = inventory.player.level().getEntitiesOfClass(OxhaulerEntity.class,
                 inventory.player.getBoundingBox().inflate(16), test -> test.getUUID().equals(uuid));
         OxhaulerEntity oxhaulerEntity = turtles.isEmpty() ? null : turtles.getFirst();
-        return new OxhaulerMenu(i, inventory, new SimpleContainer(200), oxhaulerEntity);
+        return new OxhaulerMenu(i, inventory, new SimpleContainer(201), oxhaulerEntity);
     }
 
     public OxhaulerMenu(int containerId, Inventory inventory, Container horseContainer, final OxhaulerEntity oxhaulerEntity) {
@@ -62,17 +63,17 @@ public class OxhaulerMenu extends RecipeBookMenu {
         //Inventory//
         for (int i1 = 0; i1 < 3; i1++) {
             for (int k1 = 0; k1 < 9; k1++) {
-                this.addSlot(new Slot(inventory, k1 + i1 * 9 + 9, -16 + k1 * 18, 133 + i1 * 18 - 18));
+                this.addSlot(new Slot(inventory, k1 + i1 * 9 + 9, -7 + k1 * 18, 133 + i1 * 18 - 18));
             }
         }
         for (int j1 = 0; j1 < 9; j1++) {
-            this.addSlot(new Slot(inventory, j1, -16 + j1 * 18, 173));
+            this.addSlot(new Slot(inventory, j1, -7 + j1 * 18, 173));
         }
 
         //Container//
         for (int j = 0; j < 3; ++j) {
             for (int k = 0; k < 9; ++k) {
-                this.addSlot(new Slot(horseContainer, (k + j * 9) + 36, -16 + k * 18, 57 + j * 18) {
+                this.addSlot(new Slot(horseContainer, (k + j * 9) + 36, -7 + k * 18, 57 + j * 18) {
                     @Override
                     public boolean isActive() {
                         return oxhauler.pageCount == 1;
@@ -82,7 +83,7 @@ public class OxhaulerMenu extends RecipeBookMenu {
         }
         for (int j = 0; j < 3; ++j) {
             for (int k = 0; k < 9; ++k) {
-                this.addSlot(new Slot(horseContainer, (k + j * 9) + 63, -16 + k * 18, 57 + j * 18) {
+                this.addSlot(new Slot(horseContainer, (k + j * 9) + 63, -7 + k * 18, 57 + j * 18) {
                     @Override
                     public boolean isActive() {
                         return oxhauler.pageCount == 2;
@@ -92,7 +93,7 @@ public class OxhaulerMenu extends RecipeBookMenu {
         }
         for (int j = 0; j < 3; ++j) {
             for (int k = 0; k < 9; ++k) {
-                this.addSlot(new Slot(horseContainer, (k + j * 9) + 90, -16 + k * 18, 57 + j * 18) {
+                this.addSlot(new Slot(horseContainer, (k + j * 9) + 90, -7 + k * 18, 57 + j * 18) {
                     @Override
                     public boolean isActive() {
                         return oxhauler.pageCount == 3;
@@ -102,7 +103,7 @@ public class OxhaulerMenu extends RecipeBookMenu {
         }
         for (int j = 0; j < 3; ++j) {
             for (int k = 0; k < 9; ++k) {
-                this.addSlot(new Slot(horseContainer, (k + j * 9) + 117, -16 + k * 18, 57 + j * 18) {
+                this.addSlot(new Slot(horseContainer, (k + j * 9) + 117, -7 + k * 18, 57 + j * 18) {
                     @Override
                     public boolean isActive() {
                         return oxhauler.pageCount == 4;
@@ -112,7 +113,7 @@ public class OxhaulerMenu extends RecipeBookMenu {
         }
         for (int j = 0; j < 3; ++j) {
             for (int k = 0; k < 9; ++k) {
-                this.addSlot(new Slot(horseContainer, (k + j * 9) + 144, -16 + k * 18, 57 + j * 18) {
+                this.addSlot(new Slot(horseContainer, (k + j * 9) + 144, -7 + k * 18, 57 + j * 18) {
                     @Override
                     public boolean isActive() {
                         return oxhauler.pageCount == 5;
@@ -122,7 +123,7 @@ public class OxhaulerMenu extends RecipeBookMenu {
         }
         for (int j = 0; j < 3; ++j) {
             for (int k = 0; k < 9; ++k) {
-                this.addSlot(new Slot(horseContainer, (k + j * 9) + 171, -16 + k * 18, 57 + j * 18) {
+                this.addSlot(new Slot(horseContainer, (k + j * 9) + 171, -7 + k * 18, 57 + j * 18) {
                     @Override
                     public boolean isActive() {
                         return oxhauler.pageCount == 6;
@@ -134,10 +135,18 @@ public class OxhaulerMenu extends RecipeBookMenu {
         //Crafting Grid//
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 3; ++j) {
-                this.addSlot(new Slot(this.craftSlots, j + i * 3, 42 + j * 18, i * 18));
+                this.addSlot(new Slot(this.craftSlots, j + i * 3, 51 + j * 18, i * 18));
             }
         }
-        this.addSlot(new ResultSlot(inventory.player, this.craftSlots, this.resultSlots, 0, 110, 18));
+        this.addSlot(new ResultSlot(inventory.player, this.craftSlots, this.resultSlots, 0, 119, 18));
+
+        //Banner Slot//
+        this.addSlot(new Slot(horseContainer, 199, -27, 18) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.is(ItemTags.BANNERS);
+            }
+        });
 
     }
 
@@ -227,11 +236,14 @@ public class OxhaulerMenu extends RecipeBookMenu {
     @Override
     public ItemStack quickMoveStack(Player playerIn, int index) {
         ItemStack itemstack = ItemStack.EMPTY;
-        Slot slot = (Slot)this.slots.get(index);
+        Slot slot = this.slots.get(index);
         if (slot != null && slot.hasItem()) {
             ItemStack stack = slot.getItem();
             ItemStack itemstack1 = slot.getItem();
 
+            if (stack.is(ItemTags.BANNERS) && !this.slots.get(199).hasItem() && index != 199) {
+                moveItemStackTo(stack, 199, 199, false);
+            }
             int startIndex = oxhauler.pageCount == 1 ? 36 : oxhauler.pageCount == 2 ? 63 : oxhauler.pageCount == 3 ? 90 : oxhauler.pageCount == 4 ? 117 : oxhauler.pageCount == 5 ? 144 : 171  ;
             if (slot instanceof ResultSlot) {
                 clearCraftingContent();

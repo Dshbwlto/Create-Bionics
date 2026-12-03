@@ -3,6 +3,7 @@ package net.dshbwlto.createbionics.entity.client.organ;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.createmod.catnip.animation.AnimationTickHolder;
+import net.dshbwlto.createbionics.Util.BionicsMathUtil;
 import net.dshbwlto.createbionics.entity.custom.OrganEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -791,19 +792,28 @@ public class OrganModel <T extends OrganEntity> extends HierarchicalModel<T> {
         this.root().getAllParts().forEach(ModelPart::resetPose);
 
         netHeadYaw = Mth.clamp(netHeadYaw, -60.0F, 60.0F) / 2;
-        this.head_main.yRot = netHeadYaw * ((float) Math.PI / 180F);
-        this.neck.yRot = netHeadYaw * ((float) Math.PI / 180F);
-        this.chest.yRot = (netHeadYaw * ((float) Math.PI / 180F)) / 3;
+        root.yRot = entity.tailHandler.newBodyYRotRadians();
+        this.head_main.yRot = entity.tailHandler.yHeadRot * ((float) Math.PI / 180F) / 3;
+        this.neck.yRot = entity.tailHandler.yHeadRot * ((float) Math.PI / 180F) / 3;
+        this.chest.yRot = (entity.tailHandler.yHeadRot * ((float) Math.PI / 180F)) / 3;
 
         float ySwing = entity.getAssembly() >= 11 ? (float) Math.sin((AnimationTickHolder.getTicks() + AnimationTickHolder.getPartialTicks()) / 16) / 16 : 0;
         float ySwing2 = entity.getAssembly() >= 11 ? (float) Math.sin(((AnimationTickHolder.getTicks() + AnimationTickHolder.getPartialTicks()) / 16) - 2) / 16 : 0;
         float bodyYOffset = entity.getAssembly() >= 11 ? (float) Math.sin(((AnimationTickHolder.getTicks() + AnimationTickHolder.getPartialTicks()) / 22)) / 2 : 0;
 
-        tail1.yRot = ySwing - (netHeadYaw * ((float) Math.PI / 180F)) / 3;
-        tail2.yRot = ySwing2 - (netHeadYaw * ((float) Math.PI / 180F)) / 3;
+        tail1.yRot = entity.tailHandler.tailYRotRadians(1) ;
+        tail2.yRot = entity.tailHandler.tailYRotRadians(2);
         body.y = bodyYOffset - 80 + entity.z0;
 
-        this.animateWalk(OrganAnimations.organ_walk_forward, limbSwing, limbSwingAmount, 1f, 2f);
+        this.animateWalk(OrganAnimations.organ_walk_forward, limbSwing, limbSwingAmount, 1f,
+                40 * BionicsMathUtil.forwardWalkAmount(entity.getDeltaMovement(), entity.tailHandler.yRot));
+        this.animateWalk(OrganAnimations.organ_walk_backward, limbSwing, limbSwingAmount, 1f,
+                40 * BionicsMathUtil.backwardWalkAmount(entity.getDeltaMovement(), entity.tailHandler.yRot));
+        this.animateWalk(OrganAnimations.organ_walk_left, limbSwing, limbSwingAmount, 1f,
+                40 * BionicsMathUtil.leftWalkAmount(entity.getDeltaMovement(), entity.tailHandler.yRot));
+        this.animateWalk(OrganAnimations.organ_walk_right, limbSwing, limbSwingAmount, 1f,
+                40 * BionicsMathUtil.rightWalkAmount(entity.getDeltaMovement(), entity.tailHandler.yRot));
+
         if (entity.getAssembly() > 10) {
             this.animate(entity.idleAnimationState, OrganAnimations.organ_idle, ageInTicks, 1f);
         } else {
@@ -835,9 +845,6 @@ public class OrganModel <T extends OrganEntity> extends HierarchicalModel<T> {
         head_main.visible = entity.getAssembly() > 10;
 
         stand.visible = entity.isAddedToLevel() && entity.getAssembly() < 11 && entity.isSitting();
-
-        leg_l_p.y = !entity.leg_l1.isColliding() ? 16 : entity.leg_l1.isColliding() && !entity.leg_l2.isColliding() ? 0 : -16;
-        leg_r_p.y = !entity.leg_r1.isColliding() ? 16 : entity.leg_r1.isColliding() && !entity.leg_r2.isColliding() ? 0 : -16;
 
         entity.headRot = PartPose.offsetAndRotation(head_main.x, head_main.y, head_main.z, head_main.xRot, head_main.yRot, head_main.zRot);
     }
